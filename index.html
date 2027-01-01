@@ -204,7 +204,7 @@
             </div>
             <div class="form-group">
                 <textarea id="rawAffiliateText" rows="4" placeholder="الصق نص التسويق هنا أو شارك المنتج من تيمو مباشرة..."></textarea>
-                <small style="color:var(--muted);display:block;margin-top:0.5rem;">على أندرويد: ثبّت التطبيق من Chrome، ثم اختر مشاركة المنتج في Temu ← Reels Maker.</small>
+                <small style="color:var(--muted);display:block;margin-top:0.5rem;">على أندرويد: من Temu اختر المشاركة، ثم Reels Maker من قائمة مشاركة النظام. <a id="apkLink" href="https://github.com/mtomto2003-oss/reels-maker/releases/latest/download/Reels-Maker-1.0.apk" style="color:var(--accent);">تحميل APK</a></small>
                 <p id="shareStatus" role="status" aria-live="polite" style="color:var(--accent);display:none;font-size:.85rem;margin:.5rem 0 0;"></p>
             </div>
         </div>
@@ -289,7 +289,7 @@
                 <span>تصنيع وتحميل الفيديو</span>
             </button>
             <p id="exportStatus" role="status" aria-live="polite" style="font-size:.85rem;color:var(--muted);margin:.6rem 0;">فيديو عمودي قابل للتشغيل؛ MP4 عند دعم الجهاز، بدون تعليق صوتي مسجّل.</p>
-            <video id="videoPreview" controls playsinline preload="metadata" style="display:none;max-width:100%;max-height:420px;border-radius:8px;margin-top:.7rem;"></video>
+            <video id="videoPreview" controls playsinline preload="metadata" style="display:none;max-width:100%;max-height:420px;border-radius:8px;margin:.7rem auto 0;"></video>
             <button id="saveVideoBtn" type="button" class="btn-secondary" style="display:none;margin:0.7rem auto 0;">حفظ الفيديو الناتج</button>
         </div>
     </div>
@@ -500,7 +500,7 @@
             ctx.fillRect(imgX, imgY, imgWidth, imgHeight);
 
             if (uploadedImage) {
-                let scale = Math.max(imgWidth / uploadedImage.width, imgHeight / uploadedImage.height);
+                let scale = Math.min(imgWidth / uploadedImage.width, imgHeight / uploadedImage.height);
                 let w = uploadedImage.width * scale, h = uploadedImage.height * scale;
                 let x = imgX + (imgWidth - w) / 2, y = imgY + (imgHeight - h) / 2;
                 ctx.drawImage(uploadedImage, x, y, w, h);
@@ -686,6 +686,7 @@
 
         // Chrome installs a real PWA, not just a browser shortcut.
         const installApp = document.getElementById('installApp');
+        if (window.AndroidReels) document.getElementById('apkLink').style.display = 'none';
         let installPrompt;
         window.addEventListener('beforeinstallprompt', event => {
             event.preventDefault();
