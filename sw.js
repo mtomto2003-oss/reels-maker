@@ -82,3 +82,4 @@ function previewImageFromUrl(url) {
     img.style.display = 'none';
   }
 }
+
