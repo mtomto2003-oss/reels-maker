@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const api = require('../api/temu-product.js');
 const root = path.resolve(__dirname, '..');
-const files = {'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/share.js':'share.js','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'};
+const files = {'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/share.js':'share.js','/share-inbox.js':'share-inbox.js','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'};
 const types = {'.html':'text/html; charset=utf-8','.json':'application/manifest+json; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'};
 const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;

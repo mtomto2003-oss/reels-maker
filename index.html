@@ -288,10 +288,14 @@
                 <i data-lucide="video"></i>
                 <span>تصنيع وتحميل الفيديو</span>
             </button>
+            <p id="exportStatus" role="status" aria-live="polite" style="font-size:.85rem;color:var(--muted);margin:.6rem 0;">فيديو عمودي قابل للتشغيل؛ MP4 عند دعم الجهاز، بدون تعليق صوتي مسجّل.</p>
+            <video id="videoPreview" controls playsinline preload="metadata" style="display:none;max-width:100%;max-height:420px;border-radius:8px;margin-top:.7rem;"></video>
+            <button id="saveVideoBtn" type="button" class="btn-secondary" style="display:none;margin:0.7rem auto 0;">حفظ الفيديو الناتج</button>
         </div>
     </div>
 
     <script src="share.js"></script>
+    <script src="share-inbox.js"></script>
     <script>
         window.lucide?.createIcons();
 
@@ -520,90 +524,164 @@
             ctx.fillText(priceTextInput.value || '', canvas.width / 2, 1430);
         }
 
-        function speakText(text) {
-            return new Promise((resolve) => {
-                if (!('speechSynthesis' in window)) return resolve();
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text.trim());
-                utterance.lang = 'ar-SA';
-                utterance.rate = 1.0;
-                utterance.onend = () => resolve();
-                utterance.onerror = () => resolve();
-                window.speechSynthesis.speak(utterance);
-            });
+        const exportStatus = document.getElementById('exportStatus');
+        const videoPreview = document.getElementById('videoPreview');
+        const saveVideoBtn = document.getElementById('saveVideoBtn');
+        let isExporting = false, currentVideo = null, currentVideoUrl = '', currentVideoName = '';
+
+        async function renderVideo() {
+            if (window.AndroidReels?.renderPoster) {
+                drawPoster();
+                exportStatus.textContent = 'جاري إنشاء MP4 عبر ترميز Android...';
+                return await new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => { delete window.receiveNativeRender; reject(new Error('انتهت مهلة ترميز Android.')); }, 65000);
+                    window.receiveNativeRender = result => {
+                        clearTimeout(timeout); delete window.receiveNativeRender;
+                        if (!result.data) return reject(new Error(result.error || 'تعذّر ترميز MP4.'));
+                        try {
+                            const bytes = Uint8Array.from(atob(result.data), c => c.charCodeAt(0));
+                            resolve(new Blob([bytes], {type:'video/mp4'}));
+                        } catch { reject(new Error('تعذّر قراءة الفيديو الناتج.')); }
+                    };
+                    try { AndroidReels.renderPoster(canvas.toDataURL('image/png').split(',')[1]); }
+                    catch(e) {clearTimeout(timeout); delete window.receiveNativeRender;reject(e);}
+                });
+            }
+            if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+                throw new Error('هذا المتصفح لا يدعم تسجيل الفيديو. استخدم Chrome المحدّث.');
+            }
+            // A separate 720p canvas avoids exhausting Android's encoder at 1080p.
+            const out = document.createElement('canvas');
+            out.width = 720;
+            out.height = 1280;
+            const outCtx = out.getContext('2d', { alpha: false });
+            drawPoster();
+            const stream = out.captureStream(24);
+            const track = stream.getVideoTracks()[0];
+            const types = ['video/mp4;codecs=avc1.42001f', 'video/mp4;codecs=avc1.4d401f', 'video/mp4', 'video/webm;codecs=vp8', 'video/webm'];
+            let recorder;
+            for (const type of types) {
+                if (!MediaRecorder.isTypeSupported(type)) continue;
+                try { recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2400000 }); break; } catch {}
+            }
+            if (!recorder) { stream.getTracks().forEach(t => t.stop()); throw new Error('لا يوجد ترميز فيديو مدعوم على هذا الجهاز.'); }
+            let timer, renderTimer;
+            try {
+                const chunks = [];
+                const result = await new Promise((resolve, reject) => {
+                    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+                    recorder.onerror = event => reject(event.error || new Error('تعذّر ترميز الفيديو.'));
+                    recorder.onstop = () => {
+                        const mime = recorder.mimeType || chunks[0]?.type || 'video/webm';
+                        const blob = new Blob(chunks, {type:mime});
+                        if (blob.size < 500) reject(new Error('لم يتم إنشاء إطارات فيديو كافية. أعد المحاولة.'));
+                        else resolve(blob);
+                    };
+                    const started = performance.now();
+                    const paint = () => {
+                        outCtx.drawImage(canvas, 0, 0, out.width, out.height);
+                        if (track.requestFrame) track.requestFrame();
+                        const seconds = Math.min(6, Math.floor((performance.now() - started)/1000));
+                        exportStatus.textContent = 'جاري تسجيل الفيديو... ' + seconds + '/6';
+                        if (performance.now() - started >= 6000 && recorder.state === 'recording') {
+                            clearInterval(renderTimer);
+                            recorder.stop();
+                        }
+                    };
+                    recorder.start();
+                    paint();
+                    renderTimer = setInterval(paint, 1000/24);
+                    timer = setTimeout(() => reject(new Error('انتهت مهلة التسجيل. أبقِ التطبيق مفتوحاً أثناء التصدير.')), 18000);
+                });
+                return result;
+            } finally {
+                clearInterval(renderTimer);
+                clearTimeout(timer);
+                if (recorder.state === 'recording') recorder.stop();
+                stream.getTracks().forEach(t => t.stop());
+            }
         }
 
-        let isExporting = false;
+        function saveCurrentVideo() {
+            if (!currentVideo) return;
+            if (window.AndroidReels?.saveVideo) {
+                const reader = new FileReader();
+                reader.onload = () => window.AndroidReels.saveVideo(String(reader.result).split(',')[1], currentVideoName, currentVideo.type.split(';')[0]);
+                reader.readAsDataURL(currentVideo);
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = currentVideoUrl; link.download = currentVideoName;
+            document.body.appendChild(link); link.click(); link.remove();
+        }
+        saveVideoBtn.addEventListener('click', saveCurrentVideo);
         exportBtn.addEventListener('click', async () => {
             if (isExporting) return;
-            isExporting = true;
-            exportBtn.disabled = true;
+            isExporting = true; exportBtn.disabled = true;
             exportBtn.innerHTML = '<i data-lucide="loader" class="animate-spin"></i><span>جاري تصنيع الفيديو...</span>';
             window.lucide?.createIcons();
-
-            let chunks = [];
-            const stream = canvas.captureStream(30);
-            
-            let mimeType = 'video/webm;codecs=vp9';
-            if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
-            if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = '';
-
-            const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
-
-            mediaRecorder.ondataavailable = (event) => {
-                if (event.data.size > 0) chunks.push(event.data);
-            };
-
-            mediaRecorder.onstop = () => {
-                const blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || 'video/webm' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                let name = productNameInput.value || 'reel_video';
-                link.download = name.replace(/\s+/g, '_') + '_promo.webm';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
-
-                isExporting = false;
-                exportBtn.disabled = false;
-                exportBtn.innerHTML = '<i data-lucide="video"></i><span>تصنيع وتحميل الفيديو</span>';
-                window.lucide?.createIcons();
-            };
-
             try {
-                mediaRecorder.start();
-                let name = productNameInput.value || 'منتج مميز';
-                let about = productAboutInput.value.trim();
-                let price = priceTextInput.value;
-
-                let speechText = `${name}. ${about}. بسعر ${price}.`;
-                await speakText(speechText);
-                await new Promise(r => setTimeout(r, 1000));
-                mediaRecorder.stop();
-            } catch (err) {
-                console.error('Recording failed:', err);
-                isExporting = false;
-                exportBtn.disabled = false;
+                const blob = await renderVideo();
+                if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+                currentVideo = blob;
+                currentVideoUrl = URL.createObjectURL(blob);
+                const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
+                const base = (productNameInput.value || 'reel_video').replace(/[<>:"\/\\|?*\u0000-\u001f]/g,'_').replace(/\s+/g,'_').slice(0,80);
+                currentVideoName = base + '_promo.' + ext;
+                videoPreview.src = currentVideoUrl;
+                videoPreview.style.display = 'block';
+                saveVideoBtn.style.display = 'flex';
+                exportStatus.textContent = 'تم تجهيز فيديو ' + ext.toUpperCase() + ' (6 ثوانٍ • 720×1280). شغّله هنا أو احفظه.';
+                // Browser user can retry saving if automatic download is blocked. Native uses explicit save.
+                if (!window.AndroidReels?.saveVideo) saveCurrentVideo();
+            } catch (error) {
+                exportStatus.textContent = 'تعذّر إنشاء الفيديو: ' + error.message;
+            } finally {
+                isExporting = false; exportBtn.disabled = false;
                 exportBtn.innerHTML = '<i data-lucide="video"></i><span>تصنيع وتحميل الفيديو</span>';
                 window.lucide?.createIcons();
             }
         });
 
-        // Android Web Share Target handles title, text or URL, including URL embedded in text.
-        function handleIncomingShare() {
-            const incoming = ReelsShare.readShare(window.location.search);
-            if (!incoming) return;
-            rawText.value = incoming;
-            rawText.dispatchEvent(new Event('input'));
+        async function applyIncomingShare(incoming, image) {
+            if (incoming) {
+                rawText.value = incoming;
+                rawText.dispatchEvent(new Event('input'));
+            }
+            if (image) handleFile(image);
             const status = document.getElementById('shareStatus');
-            status.textContent = 'تم استلام المشاركة بنجاح ✅';
+            status.textContent = incoming || image ? 'تم استلام المشاركة بنجاح ✅' : 'لا توجد بيانات قابلة للاستيراد من المشاركة.';
             status.style.display = 'block';
+            if (!image && ReelsShare.isTemu(productLinkInput.value)) fetchProductImageFromLink(productLinkInput.value);
+        }
+        // Native Android receiver calls this only after the trusted page is ready.
+        window.receiveNativeShare = async data => {
+            let image = null;
+            if (data.image && data.image.startsWith('data:image/')) {
+                try { image = await (await fetch(data.image)).blob(); } catch {}
+            }
+            await applyIncomingShare(data.text || '', image);
+            return true;
+        };
+        async function handleIncomingShare() {
+            const params = new URLSearchParams(location.search);
+            const shareId = params.get('share_id');
+            const incoming = ReelsShare.readShare(location.search);
+            if (!incoming && !shareId && !params.has('share_error')) return;
             const clean = new URL(location.href);
-            for (const key of ['title', 'text', 'url']) clean.searchParams.delete(key);
+            for (const key of ['title','text','url','share_id','share_error']) clean.searchParams.delete(key);
             history.replaceState({}, document.title, clean.pathname + clean.search + clean.hash);
-            if (ReelsShare.isTemu(productLinkInput.value)) fetchProductImageFromLink(productLinkInput.value);
+            if (shareId) {
+                try {
+                    const data = await ReelsInbox.take(shareId);
+                    if (data) {
+                        const text = [data.title,data.text,data.url && !data.text.includes(data.url) ? data.url : ''].filter(Boolean).join('\n');
+                        await applyIncomingShare(text, data.image);
+                        return;
+                    }
+                } catch {}
+            }
+            await applyIncomingShare(incoming, null);
         }
 
         // Chrome installs a real PWA, not just a browser shortcut.

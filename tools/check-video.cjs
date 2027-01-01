@@ -1,0 +1,57 @@
+const {spawn}=require('node:child_process');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const link=process.env.TEMU_TEST_URL;
+if (!link) { console.error('Set TEMU_TEST_URL to a public Temu product link.'); process.exit(2); }
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'reels-qa-'));
+const chrome='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const server=spawn(process.execPath,['tools/serve.cjs'],{env:{...process.env,PORT:'18774'},windowsHide:true,stdio:'ignore'});
+let browser,socket;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn, timeout=30000){const end=Date.now()+timeout;do{try{const result=await fn();if(result)return result}catch{}await delay(250)}while(Date.now()<end);throw Error('Timed out waiting for result')}
+(async()=>{
+ const url='http://127.0.0.1:18774/';
+ await until(async()=> (await fetch(url)).ok);
+ browser=spawn(chrome,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{windowsHide:true,stdio:'ignore'});
+ const port=await until(()=>fs.existsSync(path.join(temp,'DevToolsActivePort'))&&fs.readFileSync(path.join(temp,'DevToolsActivePort'),'utf8').split(/\r?\n/)[0]);
+ const tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
+ let id=0;const pending=new Map();socket.addEventListener('message',event=>{const msg=JSON.parse(event.data);if(msg.id&&pending.has(msg.id)){const {resolve,reject}=pending.get(msg.id);pending.delete(msg.id);msg.error?reject(Error(msg.error.message)):resolve(msg.result)}});
+ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;pending.set(n,{resolve,reject});socket.send(JSON.stringify({id:n,method,params}))});
+ const evaluate=async expression=>(await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value;
+ await send('Page.enable');
+ await send('Page.navigate',{url:url+'index.html?text='+encodeURIComponent('عرض من تيمو '+link)});
+ await until(async()=>await evaluate('document.getElementById("productLink")?.value === '+JSON.stringify(link)));
+ const data=await until(async()=>{const obj=await evaluate('({link:document.querySelector("#productLink")?.value,image:document.querySelector("#imageUrlInput")?.value,status:document.querySelector("#imageStatusText")?.textContent,query:location.search,share:document.querySelector("#shareStatus")?.textContent,ready:typeof uploadedImage!=="undefined"&&!!uploadedImage})');return obj?.ready&&obj});
+ assert.equal(data.link,link); assert.equal(data.query,''); assert.match(data.share,/تم استلام/); console.log('SHARE:',JSON.stringify(data));
+ const canvas=await evaluate('(()=>{try{return document.getElementById("posterCanvas").toDataURL().startsWith("data:image/png")}catch{return false}})()');
+ assert.equal(canvas,true); console.log('Canvas export CORS: PASS');
+ const sw=await until(async()=>await evaluate('navigator.serviceWorker?.getRegistration().then(r=>!!r?.active)'));
+ const manifest=await send('Page.getAppManifest');console.log('Manifest errors:',JSON.stringify(manifest.errors));assert.equal(manifest.errors.length,0);
+ const errors=await send('Page.getInstallabilityErrors'); console.log('Installability errors:',JSON.stringify(errors.installabilityErrors));
+ assert.equal(errors.installabilityErrors.length,0);
+ await send('Page.navigate',{url:url+'index.html'});
+ await until(async()=>await evaluate('!!document.getElementById("fetchOgBtn")'));
+ await evaluate('document.getElementById("productLink").value='+JSON.stringify(link)+';document.getElementById("fetchOgBtn").click();true');
+ await until(async()=>await evaluate('typeof uploadedImage!=="undefined"&&!!uploadedImage'));
+ console.log('Manual fetch:',await evaluate('document.getElementById("imageStatusText").textContent'));
+  // Simulate Android's multipart/form-data share navigation using a synthetic tiny PNG.
+ await evaluate(`(()=>{const f=document.createElement('form');f.method='POST';f.action='./share-inbox';f.enctype='multipart/form-data';const t=document.createElement('input');t.name='text';t.value='منتج تجريبي';f.append(t);const i=document.createElement('input');i.type='file';i.name='image';const d=new DataTransfer();const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4J0AAAAASUVORK5CYII='),c=>c.charCodeAt(0));d.items.add(new File([png],'sample.png',{type:'image/png'}));i.files=d.files;f.append(i);document.body.append(f);f.submit();return true})()`);
+ await until(async()=>await evaluate('document.querySelector("#rawAffiliateText")?.value==="منتج تجريبي"&&document.querySelector("#shareStatus")?.textContent.includes("تم استلام")'));
+ console.log('Multipart Android image/text receiver PASS');
+ const downloadDir=path.join(temp,'downloads');fs.mkdirSync(downloadDir);
+ await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloadDir});
+ await evaluate('document.getElementById("exportBtn").click();true');
+ const v=await until(async()=>{const v=await evaluate('({mime:currentVideo?.type,size:currentVideo?.size,duration:document.querySelector("#videoPreview").duration,ready:document.querySelector("#videoPreview").readyState,status:document.querySelector("#exportStatus").textContent})');return v?.size>500&&v.ready>=1?v:null},35000);
+ console.log('VIDEO:',JSON.stringify(v));assert.match(v.mime,/video\/(mp4|webm)/);assert.ok(v.size>500);
+ const file=await until(()=>fs.readdirSync(downloadDir).find(f=>/\.(mp4|webm)$/.test(f)));
+ const actual=path.join(downloadDir,file);console.log('Downloaded file:',actual);
+ const ff=require('node:child_process').spawnSync('ffprobe',['-v','error','-count_frames','-show_entries','stream=codec_name,width,height,nb_read_frames,duration:format=duration','-of','json',actual],{encoding:'utf8',windowsHide:true});
+ if(ff.status!==0)throw new Error(ff.stderr);
+ const info=JSON.parse(ff.stdout);console.log(JSON.stringify(info));assert.ok(Number(info.streams[0].nb_read_frames)>40);
+ assert.ok(Number(info.format.duration||info.streams[0].duration)>4);
+ console.log('PASS: installation checks, shared text and image, actual video decode.');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{socket?.close();browser?.kill();server.kill()});
