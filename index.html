@@ -1,28 +1,659 @@
-<div class="card">
-  <h2>1. الفرز الذكي وتوزيع البيانات تلقائياً</h2>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ستوديو الريلز التسويقي — الإصدار 4.0</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f7;
+      --text: #181a20;
+      --muted: #5f6573;
+      --border: #dfe3ec;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #ca8a04;
+      --warning-soft: #fef9c3;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
 
-  <label for="smartSort">الصق النص الكامل للمنتج هنا (الفرز الذكي)</label>
-  <textarea
-    id="smartSort"
-    placeholder="الصق رسالة المنتج كاملة (النبذة، سعر القسيمة، رابط المنتج، رابط الصورة) وسيتم توزيعها تلقائياً..."
-    oninput="autoSortProductData()"
-  ></textarea>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
 
-  <label for="productBrief">نبذة عن المنتج</label>
-  <textarea id="productBrief" rows="3" placeholder="تُستخرج النبذة تلقائياً هنا..."></textarea>
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.2rem; }
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
 
-  <label for="couponPrice">سعر القسيمة / السعر بعد الخصم</label>
-  <input type="text" id="couponPrice" placeholder="مثال: 45 ر.س أو $12.99" />
+    .container {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
 
-  <label for="productLink">رابط المنتج</label>
-  <input type="url" id="productLink" placeholder="https://..." />
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-  <label for="imageDownloadLink">رابط تنزيل صورة المنتج</label>
-  <input
-    type="url"
-    id="imageDownloadLink"
-    placeholder="https://.../image.jpg"
-    oninput="previewImageFromUrl(this.value)"
-  />
-  <img id="imagePreview" class="preview-img" alt="معاينة صورة المنتج" />
-</div>
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    input[type="text"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    textarea { resize: vertical; min-height: 75px; }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface-alt);
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .dropzone:hover { border-color: var(--primary); color: var(--primary); }
+    .preview-img {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+      object-fit: cover;
+    }
+
+    details {
+      margin-top: 14px;
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 16px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    .hooks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .hook-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      background: var(--surface-alt);
+    }
+    .hook-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .hook-type { font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .hook-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: right;
+      vertical-align: top;
+    }
+    th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .alert-warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .seo-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .seo-tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🎬 ستوديو الريلز التسويقي</h1>
+    <span class="badge">الإصدار 4.0</span>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-outline" onclick="loadSample()">تجربة رسالة منتج</button>
+    <button class="btn btn-outline" onclick="copyFullScript()">نسخ السيناريو</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- لوحة الإدخال المبسطة + الفرز الذكي -->
+  <aside>
+    <div class="card">
+      <h2>1. الفرز الذكي وتوزيع البيانات</h2>
+
+      <label for="smartSort">الصق رسالة المنتج كاملة هنا (تُفرز تلقائياً)</label>
+      <textarea
+        id="smartSort"
+        placeholder="الصق النص هنا (النبذة، سعر القسيمة، رابط المنتج، رابط الصورة)..."
+        oninput="autoSortProductData()"
+      ></textarea>
+
+      <label for="productBrief">نبذة عن المنتج</label>
+      <textarea id="productBrief" rows="3" placeholder="تُستخرج النبذة تلقائياً هنا..."></textarea>
+
+      <label for="couponPrice">سعر القسيمة / العرض</label>
+      <input type="text" id="couponPrice" placeholder="مثال: 49 ر.س" />
+
+      <label for="productLink">رابط المنتج</label>
+      <input type="url" id="productLink" placeholder="https://..." />
+
+      <label for="imageDownloadLink">رابط تنزيل صورة المنتج</label>
+      <input
+        type="url"
+        id="imageDownloadLink"
+        placeholder="https://.../image.jpg"
+        oninput="previewImageFromUrl(this.value)"
+      />
+
+      <div class="dropzone" onclick="document.getElementById('imageInput').click()">
+        أو اسحب / اختر صورة من جهازك
+        <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImage(event)" />
+      </div>
+      <img id="imagePreview" class="preview-img" alt="معاينة صورة المنتج" />
+    </div>
+
+    <div class="card">
+      <h2>2. هدف الريلز</h2>
+
+      <label for="goalSelect">اختر الهدف (يضبط القالب والمدة تلقائياً)</label>
+      <select id="goalSelect">
+        <option value="PAS">إعلان مبيعات سريع (PAS • 15–30 ثانية)</option>
+        <option value="HRR">انتشار ومشاهدات عضوية (Hook-Retain-Reward • 15–45 ثانية)</option>
+        <option value="HSO">بناء ثقة وشرح منتج (HSO • 60–120 ثانية)</option>
+        <option value="MicroTip">نصيحة سريعة (Micro-Tip • 7 ثوانٍ)</option>
+      </select>
+
+      <details>
+        <summary>إعدادات متقدمة (اختياري)</summary>
+        <label for="audience">الجمهور المستهدف</label>
+        <input type="text" id="audience" placeholder="يُستنتج تلقائياً من وصف المنتج" />
+
+        <label for="proof">دليل أو إثبات حقيقي (رقم أو تقييم)</label>
+        <input type="text" id="proof" placeholder="اتركه فارغاً للتنبيه بالمراجعة" />
+
+        <label>نمط الريلز</label>
+        <div class="chips" id="patternChips">
+          <span class="chip active" onclick="selectChip(this, 'حل سريع لمشكلة')">حل سريع</span>
+          <span class="chip" onclick="selectChip(this, 'قبل / بعد')">قبل / بعد</span>
+          <span class="chip" onclick="selectChip(this, '3 أخطاء شائعة')">3 أخطاء</span>
+          <span class="chip" onclick="selectChip(this, 'كشف مفهوم خاطئ')">كشف مفهوم</span>
+        </div>
+      </details>
+
+      <button class="btn btn-primary" onclick="generateFullStudio()">توليد السيناريو الإنتاجي فوراً</button>
+    </div>
+  </aside>
+
+  <!-- منطقة المخرجات -->
+  <section>
+    <div id="emptyState" class="card" style="text-align:center; padding:48px 20px;">
+      <h2 style="justify-content:center;">جاهز لصناعة سيناريو الريلز</h2>
+      <p class="muted">الصق رسالة المنتج في خانة <strong>«الفرز الذكي»</strong> على اليمين ليتم توزيعها تلقائياً، أو اضغط <strong>«تجربة رسالة منتج»</strong> بالأعلى.</p>
+    </div>
+
+    <div id="studioOutput" class="hidden">
+      <div id="proofAlert" class="alert-warn hidden">
+        ⚠ تنبيه: لم يتم إدخال دليل رقمي أو شهادة عملاء؛ يرجى مراجعة المشهد الأخير وإضافة إثبات حقيقي قبل النشر.
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>مختبر الخطافات (أول 0–2 ثانية)</span>
+          <span class="muted">اضغط على أي خطاف لاعتماده في المشهد الأول</span>
+        </h2>
+        <div class="hooks-grid" id="hooksGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>جدول التصوير والمونتاج (Scene-by-Scene)</span>
+          <span class="badge" id="activeVersionBadge">النسخة الرئيسية</span>
+        </h2>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchVersion('main', this)">السيناريو الرئيسي</button>
+          <button class="tab-btn" onclick="switchVersion('ad15', this)">إعلان مدفوع (15 ث)</button>
+          <button class="tab-btn" onclick="switchVersion('productPage', this)">فيديو صفحة المنتج</button>
+          <button class="tab-btn" onclick="switchVersion('micro', this)">مقطع سريع (7 ث)</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التوقيت</th>
+                <th>التعليق الصوتي</th>
+                <th>النص على الشاشة</th>
+                <th>اللقطة البصرية</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="scenesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>حزمة النشر والبحث (CTA &amp; SEO)</h2>
+        <p><strong>الدعوة الواحدة للعمل (CTA):</strong> <span id="ctaText"></span></p>
+        <p><strong>الوصف المقترح (Caption):</strong> <span id="captionText" class="muted"></span></p>
+        <div>
+          <strong>كلمات مفتاحية للبحث (SEO):</strong>
+          <div class="seo-tags" id="seoTags"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  let selectedPattern = 'حل سريع لمشكلة';
+  let productImageName = 'صورة المنتج';
+  let currentData = null;
+  let currentVersion = 'main';
+
+  // 1. الفرز الذكي وتوزيع البيانات تلقائياً
+  function autoSortProductData() {
+    const rawText = document.getElementById('smartSort').value;
+    if (!rawText.trim()) return;
+
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let imageUrl = '';
+    let productUrl = '';
+    let couponPrice = '';
+    const briefLines = [];
+
+    const urlRegex = /https?:\/\/[^\s]+/gi;
+    const imageUrlRegex = /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i;
+    const priceLineRegex = /(سعر|القسيمة|كوبون|بعد الخصم|السعر|price|coupon|discount|\$|ر\.س|ريال|د\.إ|SAR|USD)/i;
+    const priceValueRegex = /(\d+[.,]?\d*\s?(ر\.س|ريال|د\.إ|جنيه|دولار|SAR|AED|USD|\$|€))/i;
+
+    lines.forEach(line => {
+      const urlsInLine = line.match(urlRegex) || [];
+
+      if (urlsInLine.length > 0) {
+        urlsInLine.forEach(url => {
+          const isExplicitImage =
+            imageUrlRegex.test(url) ||
+            /(صورة|تنزيل الصورة|image|img|photo|download)/i.test(line);
+
+          if (isExplicitImage && !imageUrl) {
+            imageUrl = url;
+          } else if (!productUrl) {
+            productUrl = url;
+          }
+        });
+
+        const textWithoutUrl = line
+          .replace(urlRegex, '')
+          .replace(/(رابط المنتج|رابط الصورة|تنزيل الصورة|صورة المنتج|Link|Image)\s*[:：\-]?/gi, '')
+          .trim();
+        if (textWithoutUrl.length > 8) briefLines.push(textWithoutUrl);
+        return;
+      }
+
+      if (!couponPrice && (priceLineRegex.test(line) || priceValueRegex.test(line))) {
+        const matchedPrice = line.match(priceValueRegex);
+        couponPrice = matchedPrice
+          ? matchedPrice.trim()
+          : line.replace(/(سعر القسيمة|السعر|بعد الخصم)\s*[:：\-]?/gi, '').trim();
+        return;
+      }
+
+      const cleanLine = line.replace(/(نبذة عن المنتج|وصف المنتج|المنتج)\s*[:：\-]?/gi, '').trim();
+      if (cleanLine) briefLines.push(cleanLine);
+    });
+
+    if (imageUrl) {
+      document.getElementById('imageDownloadLink').value = imageUrl;
+      previewImageFromUrl(imageUrl);
+    }
+    if (productUrl) document.getElementById('productLink').value = productUrl;
+    if (couponPrice) document.getElementById('couponPrice').value = couponPrice;
+    if (briefLines.length > 0) document.getElementById('productBrief').value = briefLines.join('\n');
+  }
+
+  function previewImageFromUrl(url) {
+    const img = document.getElementById('imagePreview');
+    if (url && url.startsWith('http')) {
+      img.src = url;
+      img.style.display = 'block';
+    } else if (!img.src.startsWith('data:')) {
+      img.style.display = 'none';
+    }
+  }
+
+  function handleImage(e) {
+    const file = e.target.files;
+    if (!file) return;
+    productImageName = file.name;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = document.getElementById('imagePreview');
+      img.src = reader.result;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function selectChip(el, pattern) {
+    document.querySelectorAll('#patternChips .chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedPattern = pattern;
+  }
+
+  function loadSample() {
+    document.getElementById('smartSort').value =
+      'ماكينة إسبرسو محمولة تعمل ببطارية USB-C، تحضر كوب قهوة برغوة حقيقية خلال دقائق للمكتب والسفر.\n' +
+      'سعر القسيمة: 149 ر.س\n' +
+      'رابط المنتج: https://example.com/espresso-maker\n' +
+      'رابط الصورة: https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600';
+    autoSortProductData();
+    generateFullStudio();
+  }
+
+  function generateFullStudio() {
+    const brief = document.getElementById('productBrief').value.trim() || document.getElementById('smartSort').value.trim();
+    if (!brief) {
+      alert('يرجى إدخال وصف المنتج أو لصق الرسالة في خانة الفرز الذكي أولاً.');
+      return;
+    }
+
+    const shortName = brief.split(/\s+/).slice(0, 5).join(' ');
+    const price = document.getElementById('couponPrice').value.trim();
+    const proof = document.getElementById('proof').value.trim();
+    const visualRef = document.getElementById('imageDownloadLink').value.trim() ? 'صورة المنتج المرفقة' : productImageName;
+
+    const hooks = [
+      {
+        type: 'خطاف المشكلة',
+        voice: `تعبت من المعاناة اليومية قبل استخدام ${shortName}؟`,
+        screen: 'وداعاً للمشكلة التقليدية ❌',
+        shot: `لقطة قريبة للمشكلة ثم انتقال سريع إلى ${visualRef}`
+      },
+      {
+        type: 'خطاف النتيجة المباشرة',
+        voice: `شاهد النتيجة الفورية مع ${shortName} خلال دقائق!`,
+        screen: 'النتيجة أمامك فوراً ✨',
+        shot: `لقطة Close-up للنتيجة النهائية مع ${visualRef}`
+      },
+      {
+        type: 'خطاف العرض والسعر',
+        voice: price ? `أفضل حل عملي الآن بسعر ${price} فقط!` : `هذا الحل البسيط يغنيك عن الأدوات المعقدة.`,
+        screen: price ? `بسعر ${price} فقط 🔥` : 'حل عملي بيدك!',
+        shot: `إبراز ${visualRef} مع حركة سريعة لليد`
+      }
+    ];
+
+    const offerLine = price ? `متوفر الآن بسعر القسيمة ${price} — ` : '';
+    const proofLine = proof ? proof : '[أضف هنا دليلاً أو تجربة عملاء موثقة]';
+
+    const mainScenes = [
+      { time: '0–2 ث', voice: hooks.voice, screen: hooks.screen, visual: hooks.shot },
+      { time: '2–5 ث', voice: 'الطريقة التقليدية تضيع وقتك وما تعطيك النتيجة المطلوبة.', screen: 'وقت ضايع + نتيجة عادية', visual: 'لقطات سريعة متتابعة للمشكلة في الاستخدام اليومي' },
+      { time: '5–9 ث', voice: `هنا يجي دور ${shortName} بتصميم عملي يناسب يومك.`, screen: 'الحل العملي بيدك', visual: `إبراز تفاصيل ${visualRef} من زاوية جانبية` },
+      { time: '9–14 ث', voice: 'خطوات بسيطة وسريعة تعطيك أفضل أداء وين ما كنت.', screen: 'سهل وسريع الاستخدام', visual: '3 لقطات متصلة (1.5 ث لكل لقطة) توضح التشغيل الفعلي' },
+      { time: '14–18 ث', voice: `والنتيجة مضمونة: ${proofLine}`, screen: 'النتيجة النهائية ✅', visual: 'لقطة بطيئة مقربة للنتيجة النهائية للمنتج' },
+      { time: '18–22 ث', voice: `${offerLine}اطلبه الآن من الرابط في البايو.`, screen: price ? `اطلبه الآن (${price}) 🔗` : 'اطلبه الآن 🔗', visual: `لقطة ختامية واضحة لـ ${visualRef}` }
+    ];
+
+    currentData = {
+      hooks,
+      selectedHookIdx: 0,
+      versions: {
+        main: mainScenes,
+        ad15: [mainScenes, mainScenes[1], mainScenes[2], mainScenes[3]],
+        productPage: [mainScenes, mainScenes[1], mainScenes[4], mainScenes[3]],
+        micro: [
+          { time: '0–2 ث', voice: hooks.voice, screen: hooks.screen, visual: hooks.shot },
+          { time: '2–7 ث', voice: `${shortName} — ${offerLine}الرابط بالبايو.`, screen: 'اطلبه الآن 🔗', visual: `لقطة تشغيل سريع + ${visualRef}` }
+        ]
+      },
+      cta: `اطلب المنتج الآن عبر الرابط في البايو${price ? ` واستفد من سعر القسيمة (${price})` : ''}.`,
+      caption: `${shortName} ✨ الحل العملي ليومك بأسلوب (${selectedPattern}). ${price ? `متوفر بسعر ${price}.` : ''}`,
+      seo: [shortName, selectedPattern, 'ريلز تسويقي', 'عروض اليوم', 'منتجات عملية']
+    };
+
+    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('studioOutput').classList.remove('hidden');
+    document.getElementById('proofAlert').classList.toggle('hidden', Boolean(proof));
+
+    renderHooks();
+    renderScenes();
+    renderPublishing();
+  }
+
+  function renderHooks() {
+    document.getElementById('hooksGrid').innerHTML = currentData.hooks.map((h, idx) => `
+      <div class="hook-card ${idx === currentData.selectedHookIdx ? 'selected' : ''}" onclick="chooseHook(${idx})">
+        <div class="hook-type">${h.type}</div>
+        <div><strong>«${h.voice}»</strong></div>
+        <div class="hook-meta">النص: ${h.screen}</div>
+        <div class="hook-meta">اللقطة: ${h.shot}</div>
+      </div>
+    `).join('');
+  }
+
+  function chooseHook(idx) {
+    currentData.selectedHookIdx = idx;
+    const h = currentData.hooks[idx];
+    ['main', 'ad15', 'productPage', 'micro'].forEach(ver => {
+      currentData.versions[ver].voice = h.voice;
+      currentData.versions[ver].screen = h.screen;
+      currentData.versions[ver].visual = h.shot;
+    });
+    renderHooks();
+    renderScenes();
+  }
+
+  function switchVersion(ver, btn) {
+    currentVersion = ver;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const labels = {
+      main: 'النسخة الرئيسية',
+      ad15: 'إعلان مدفوع (15 ث)',
+      productPage: 'فيديو صفحة المنتج',
+      micro: 'مقطع سريع (7 ث)'
+    };
+    document.getElementById('activeVersionBadge').textContent = labels[ver];
+    renderScenes();
+  }
+
+  function renderScenes() {
+    const scenes = currentData.versions[currentVersion];
+    document.getElementById('scenesBody').innerHTML = scenes.map((s, idx) => `
+      <tr>
+        <td style="white-space:nowrap;"><strong>${s.time}</strong></td>
+        <td contenteditable="true">${s.voice}</td>
+        <td contenteditable="true">${s.screen}</td>
+        <td contenteditable="true">${s.visual}</td>
+        <td><button class="btn btn-outline" onclick="regenScene(${idx})">تحديث</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function regenScene(idx) {
+    const altVisuals = [
+      'لقطة قريبة بزاوية 45 درجة مع إضاءة طبيعية وإبراز تفاصيل المنتج.',
+      'انتقال سريع (Jump Cut) يظهر استخدام المنتج بيد واحدة.',
+      'لقطة علوية (Top-down) للمنتج بجانب عناصر الاستخدام اليومي.'
+    ];
+    currentData.versions[currentVersion][idx].visual =
+      altVisuals[Math.floor(Math.random() * altVisuals.length)];
+    renderScenes();
+  }
+
+  function renderPublishing() {
+    document.getElementById('ctaText').textContent = currentData.cta;
+    document.getElementById('captionText').textContent = currentData.caption;
+    document.getElementById('seoTags').innerHTML = currentData.seo
+      .map(k => `<span class="seo-tag">#${k.replace(/\s+/g, '_')}</span>`)
+      .join('');
+  }
+
+  function copyFullScript() {
+    if (!currentData) {
+      alert('ولّد السيناريو أولاً قبل النسخ.');
+      return;
+    }
+    const scenes = currentData.versions[currentVersion];
+    const text = scenes.map((s, i) =>
+      `مشهد ${i + 1} (${s.time})\n- التعليق: ${s.voice}\n- على الشاشة: ${s.screen}\n- اللقطة: ${s.visual}`
+    ).join('\n\n') + `\n\nCTA: ${currentData.cta}`;
+    navigator.clipboard.writeText(text).then(() => alert('تم نسخ السيناريو بنجاح!'));
+  }
+</script>
+
+</body>
+</html>
