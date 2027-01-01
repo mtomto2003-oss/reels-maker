@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ستوديو الريلز التسويقي - الإصدار الاحترافي</title>
     <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon-192.png" />
+    <meta name="reels-temu-api" content="https://reels-maker-wheat.vercel.app/api/temu-product" />
     <meta name="theme-color" content="#f59e0b" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
@@ -190,6 +192,7 @@
 
     <header class="app-header">
         <h1>ستوديو الريلز التسويقي (إصدار الإنتاج)</h1>
+        <button type="button" id="installApp" class="btn-secondary" style="display:none; margin:0.7rem auto 0;">تثبيت التطبيق على الجهاز</button>
     </header>
 
     <div class="main-container">
@@ -201,6 +204,8 @@
             </div>
             <div class="form-group">
                 <textarea id="rawAffiliateText" rows="4" placeholder="الصق نص التسويق هنا أو شارك المنتج من تيمو مباشرة..."></textarea>
+                <small style="color:var(--muted);display:block;margin-top:0.5rem;">على أندرويد: ثبّت التطبيق من Chrome، ثم اختر مشاركة المنتج في Temu ← Reels Maker.</small>
+                <p id="shareStatus" role="status" aria-live="polite" style="color:var(--accent);display:none;font-size:.85rem;margin:.5rem 0 0;"></p>
             </div>
         </div>
 
@@ -211,7 +216,7 @@
                 <span>مصدر وصورة المنتج</span>
             </div>
 
-            <div class="status-badge" id="imageStatus">
+            <div class="status-badge" id="imageStatus" role="status" aria-live="polite">
                 <i data-lucide="info" style="width:14px;height:14px;"></i>
                 <span id="imageStatusText"></span>
             </div>
@@ -286,8 +291,9 @@
         </div>
     </div>
 
+    <script src="share.js"></script>
     <script>
-        lucide.createIcons();
+        window.lucide?.createIcons();
 
         let uploadedImage = null;
         let selectedPosterTheme = 'sunset';
@@ -320,55 +326,68 @@
             imageStatus.style.display = 'flex';
         }
 
-        // تحميل صورة عبر رابط مع تجاوز حماية الكانفاس (CORS) عند الحاجة
+        // Only load images the browser can use safely in a video canvas.
+        let imageRequest = 0;
         function loadImageFromUrl(url) {
-            if (!url) return;
+            const ticket = ++imageRequest;
+            if (!url) return Promise.resolve(false);
+            let parsed;
+            try { parsed = new URL(url); } catch { showStatus('رابط الصورة غير صالح.'); return Promise.resolve(false); }
+            if (!['https:', 'http:'].includes(parsed.protocol)) {
+                showStatus('رابط الصورة غير صالح.'); return Promise.resolve(false);
+            }
             showStatus('جاري تحميل الصورة...');
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => {
-                uploadedImage = img;
-                drawPoster();
-                showStatus('تم تحميل الصورة بنجاح ✅');
-            };
-            img.onerror = () => {
-                // محاولة ثانية عبر بروكسي CORS إذا منع الموقع التحميل المباشر
-                const proxyImg = new Image();
-                proxyImg.crossOrigin = "anonymous";
-                proxyImg.onload = () => {
-                    uploadedImage = proxyImg;
+            return new Promise(resolve => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    if (ticket !== imageRequest) return resolve(false);
+                    uploadedImage = img;
                     drawPoster();
                     showStatus('تم تحميل الصورة بنجاح ✅');
+                    resolve(true);
                 };
-                proxyImg.onerror = () => {
-                    showStatus('تعذّر تحميل الرابط؛ استخدم "لصق صورة" أو ارفعها يدوياً.');
+                img.onerror = () => {
+                    if (ticket === imageRequest) showStatus('تعذّر تحميل الصورة؛ انسخ الصورة أو ارفعها من الجهاز.');
+                    resolve(false);
                 };
-                proxyImg.src = 'https://corsproxy.io/?' + encodeURIComponent(url);
-            };
-            img.src = url;
+                img.src = parsed.href;
+            });
         }
 
-        // محاولة جلب صورة المنتج تلقائياً من رابط تيمو أو أي متجر (Open Graph)
+        let productRequest = 0;
         async function fetchProductImageFromLink(productUrl) {
-            if (!productUrl) {
-                showStatus('لا يوجد رابط منتج لجلب الصورة منه.');
+            const ticket = ++productRequest;
+            if (!productUrl) productUrl = ReelsShare.parse(rawText.value).link;
+            if (!productUrl) { showStatus('لا يوجد رابط منتج لجلب الصورة منه.'); return; }
+            productLinkInput.value = productUrl;
+            if (!ReelsShare.isTemu(productUrl)) {
+                if (/\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(productUrl)) {
+                    imageUrlInput.value = productUrl;
+                    await loadImageFromUrl(productUrl);
+                } else showStatus('الجلب التلقائي يدعم روابط منتجات Temu فقط. يمكنك لصق رابط الصورة أو رفعها.');
                 return;
             }
-            showStatus('جاري البحث عن صورة المنتج من الرابط...');
+            fetchOgBtn.disabled = true;
+            showStatus('جاري جلب بيانات وصورة المنتج من Temu...');
             try {
-                const res = await fetch('https://corsproxy.io/?' + encodeURIComponent(productUrl));
-                const html = await res.text();
-                const ogMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i)
-                             || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
-                if (ogMatch && ogMatch[1]) {
-                    const imgUrl = ogMatch[1];
-                    imageUrlInput.value = imgUrl;
-                    loadImageFromUrl(imgUrl);
-                } else {
-                    showStatus('تيمو يحمي الصورة من الجلب التلقائي؛ انسخ الصورة واضغط "لصق صورة".');
+                const configured = location.hostname.endsWith('.github.io') ? document.querySelector('meta[name="reels-temu-api"]').content.trim() : '';
+                const response = await fetch(ReelsShare.endpoint(productUrl, document.baseURI, configured), { signal: AbortSignal.timeout(22000) });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const result = await response.json();
+                if (!result.imageUrl || ticket !== productRequest || productLinkInput.value.trim() !== productUrl) return;
+                if (result.name) productNameInput.value = result.name;
+                if (result.price) priceTextInput.value = result.price;
+                imageUrlInput.value = result.imageUrl;
+                drawPoster();
+                const loaded = await loadImageFromUrl(result.imageUrl);
+                if (loaded && ticket === productRequest) {
+                    showStatus(result.imageKind === 'share-poster' ? 'تم تحميل صورة المشاركة؛ تأكد من أنها صورة المنتج.' : 'تم جلب بيانات Temu وصورة المنتج ✅');
                 }
-            } catch (err) {
-                showStatus('تعذّر الوصول للرابط؛ انسخ الصورة واضغط "لصق صورة من الحافظة".');
+            } catch (error) {
+                if (ticket === productRequest) showStatus('تعذّر جلب المنتج الآن. تأكد من اتصال خدمة الجلب أو جرّب رابطًا آخر.');
+            } finally {
+                if (ticket === productRequest) fetchOgBtn.disabled = false;
             }
         }
 
@@ -409,29 +428,13 @@
             fetchProductImageFromLink(productLinkInput.value.trim());
         });
 
-        // الفرز الذكي للنص
+        // Recognize Temu short links anywhere in the shared text (Android often omits url).
         rawText.addEventListener('input', () => {
-            const text = rawText.value;
-            
-            const urlRegex = /(https?:\/\/[^\s]+)/g;
-            const matches = text.match(urlRegex);
-            if (matches && matches.length > 0) {
-                productLinkInput.value = matches[0];
-            }
-
-            const priceRegex = /([0-9]+(?:\.[0-9]+)?)\s*(?:ر\.س|SAR|ريال)/i;
-            const priceMatch = text.match(priceRegex);
-            if (priceMatch && priceMatch.length > 1) {
-                priceTextInput.value = priceMatch[1] + ' ر.س';
-            }
-
-            let cleaned = text.replace(urlRegex, '').replace(/رابط المنتج:?/i, '').trim();
-            productAboutInput.value = cleaned;
-
-            const cleanLines = cleaned.split('\n').map(l => l.trim()).filter(l => l.length > 3);
-            if (cleanLines.length > 0 && !productNameInput.value) {
-                productNameInput.value = cleanLines[0].substring(0, 60);
-            }
+            const parsed = ReelsShare.parse(rawText.value);
+            if (parsed.link) productLinkInput.value = parsed.link;
+            if (parsed.price) priceTextInput.value = parsed.price;
+            productAboutInput.value = parsed.about;
+            if (parsed.name && !productNameInput.value) productNameInput.value = parsed.name;
             drawPoster();
         });
 
@@ -536,7 +539,7 @@
             isExporting = true;
             exportBtn.disabled = true;
             exportBtn.innerHTML = '<i data-lucide="loader" class="animate-spin"></i><span>جاري تصنيع الفيديو...</span>';
-            lucide.createIcons();
+            window.lucide?.createIcons();
 
             let chunks = [];
             const stream = canvas.captureStream(30);
@@ -566,7 +569,7 @@
                 isExporting = false;
                 exportBtn.disabled = false;
                 exportBtn.innerHTML = '<i data-lucide="video"></i><span>تصنيع وتحميل الفيديو</span>';
-                lucide.createIcons();
+                window.lucide?.createIcons();
             };
 
             try {
@@ -584,30 +587,43 @@
                 isExporting = false;
                 exportBtn.disabled = false;
                 exportBtn.innerHTML = '<i data-lucide="video"></i><span>تصنيع وتحميل الفيديو</span>';
-                lucide.createIcons();
+                window.lucide?.createIcons();
             }
         });
 
-        // استقبال البيانات القادمة من زر المشاركة (Web Share Target) من تيمو
+        // Android Web Share Target handles title, text or URL, including URL embedded in text.
         function handleIncomingShare() {
-            const params = new URLSearchParams(window.location.search);
-            const sharedTitle = params.get('title') || '';
-            const sharedText = params.get('text') || '';
-            const sharedUrl = params.get('url') || '';
-
-            if (sharedTitle || sharedText || sharedUrl) {
-                const combined = [sharedTitle, sharedText, sharedUrl].filter(Boolean).join('\n');
-                rawText.value = combined;
-                rawText.dispatchEvent(new Event('input'));
-
-                if (productLinkInput.value) {
-                    fetchProductImageFromLink(productLinkInput.value);
-                }
-
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
+            const incoming = ReelsShare.readShare(window.location.search);
+            if (!incoming) return;
+            rawText.value = incoming;
+            rawText.dispatchEvent(new Event('input'));
+            const status = document.getElementById('shareStatus');
+            status.textContent = 'تم استلام المشاركة بنجاح ✅';
+            status.style.display = 'block';
+            const clean = new URL(location.href);
+            for (const key of ['title', 'text', 'url']) clean.searchParams.delete(key);
+            history.replaceState({}, document.title, clean.pathname + clean.search + clean.hash);
+            if (ReelsShare.isTemu(productLinkInput.value)) fetchProductImageFromLink(productLinkInput.value);
         }
 
+        // Chrome installs a real PWA, not just a browser shortcut.
+        const installApp = document.getElementById('installApp');
+        let installPrompt;
+        window.addEventListener('beforeinstallprompt', event => {
+            event.preventDefault();
+            installPrompt = event;
+            installApp.style.display = 'flex';
+        });
+        installApp.addEventListener('click', async () => {
+            if (!installPrompt) return;
+            await installPrompt.prompt();
+            installPrompt = null;
+            installApp.style.display = 'none';
+        });
+        window.addEventListener('appinstalled', () => { installApp.style.display = 'none'; });
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker:', error.message));
+        }
         handleIncomingShare();
         drawPoster();
     </script>

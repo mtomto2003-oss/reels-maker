@@ -1,0 +1,42 @@
+const {spawn}=require('node:child_process');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const link=process.env.TEMU_TEST_URL;
+if (!link) { console.error('Set TEMU_TEST_URL to a public Temu product link.'); process.exit(2); }
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'reels-qa-'));
+const chrome='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const server=spawn(process.execPath,['tools/serve.cjs'],{env:{...process.env,PORT:'18774'},windowsHide:true,stdio:'ignore'});
+let browser,socket;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn, timeout=30000){const end=Date.now()+timeout;do{try{const result=await fn();if(result)return result}catch{}await delay(250)}while(Date.now()<end);throw Error('Timed out waiting for result')}
+(async()=>{
+ const url='http://127.0.0.1:18774/';
+ await until(async()=> (await fetch(url)).ok);
+ browser=spawn(chrome,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{windowsHide:true,stdio:'ignore'});
+ const port=await until(()=>fs.existsSync(path.join(temp,'DevToolsActivePort'))&&fs.readFileSync(path.join(temp,'DevToolsActivePort'),'utf8').split(/\r?\n/)[0]);
+ const tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
+ let id=0;const pending=new Map();socket.addEventListener('message',event=>{const msg=JSON.parse(event.data);if(msg.id&&pending.has(msg.id)){const {resolve,reject}=pending.get(msg.id);pending.delete(msg.id);msg.error?reject(Error(msg.error.message)):resolve(msg.result)}});
+ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;pending.set(n,{resolve,reject});socket.send(JSON.stringify({id:n,method,params}))});
+ const evaluate=async expression=>(await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value;
+ await send('Page.enable');
+ await send('Page.navigate',{url:url+'index.html?text='+encodeURIComponent('عرض من تيمو '+link)});
+ await until(async()=>await evaluate('document.getElementById("productLink")?.value === '+JSON.stringify(link)));
+ const data=await until(async()=>{const obj=await evaluate('({link:document.querySelector("#productLink")?.value,image:document.querySelector("#imageUrlInput")?.value,status:document.querySelector("#imageStatusText")?.textContent,query:location.search,share:document.querySelector("#shareStatus")?.textContent,ready:typeof uploadedImage!=="undefined"&&!!uploadedImage})');return obj?.ready&&obj});
+ assert.equal(data.link,link); assert.equal(data.query,''); assert.match(data.share,/تم استلام/); console.log('SHARE:',JSON.stringify(data));
+ const canvas=await evaluate('(()=>{try{return document.getElementById("posterCanvas").toDataURL().startsWith("data:image/png")}catch{return false}})()');
+ assert.equal(canvas,true); console.log('Canvas export CORS: PASS');
+ const sw=await until(async()=>await evaluate('navigator.serviceWorker?.getRegistration().then(r=>!!r?.active)'));
+ const manifest=await send('Page.getAppManifest');console.log('Manifest errors:',JSON.stringify(manifest.errors));assert.equal(manifest.errors.length,0);
+ const errors=await send('Page.getInstallabilityErrors'); console.log('Installability errors:',JSON.stringify(errors.installabilityErrors));
+ assert.equal(errors.installabilityErrors.length,0);
+ await send('Page.navigate',{url:url+'index.html'});
+ await until(async()=>await evaluate('!!document.getElementById("fetchOgBtn")'));
+ await evaluate('document.getElementById("productLink").value='+JSON.stringify(link)+';document.getElementById("fetchOgBtn").click();true');
+ await until(async()=>await evaluate('typeof uploadedImage!=="undefined"&&!!uploadedImage'));
+ console.log('Manual fetch:',await evaluate('document.getElementById("imageStatusText").textContent'));
+ console.log('PASS: share, clean URL, image, canvas, service worker, manifest, manual button.');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{socket?.close();browser?.kill();server.kill()});
