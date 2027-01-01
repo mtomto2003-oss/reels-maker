@@ -1,20 +1,17 @@
 {
   "name": "ستوديو الريلز التسويقي",
   "short_name": "ستوديو الريلز",
-  "description": "أداة تحويل صور المنتجات إلى فيديو ريلز عمودي 9:16 مع نبذة وسعر القسيمة",
-  "lang": "ar",
-  "dir": "rtl",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "icons": [
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+  "theme_color": "#f59e0b",
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
     }
-  ]
+  }
 }
