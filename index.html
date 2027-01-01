@@ -1,659 +1,615 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ستوديو الريلز التسويقي — الإصدار 4.0</title>
-  <style>
-    :root {
-      --bg: #f6f7fb;
-      --surface: #ffffff;
-      --surface-alt: #f0f2f7;
-      --text: #181a20;
-      --muted: #5f6573;
-      --border: #dfe3ec;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --success: #16a34a;
-      --success-soft: #dcfce7;
-      --warning: #ca8a04;
-      --warning-soft: #fef9c3;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 1.2rem; }
-    .badge {
-      background: var(--primary-soft);
-      color: var(--primary);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 24px auto;
-      padding: 0 20px 48px;
-      display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (max-width: 980px) {
-      .container { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-    .card h2 {
-      margin-top: 0;
-      margin-bottom: 14px;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      margin-top: 12px;
-    }
-    label:first-of-type { margin-top: 0; }
-
-    input[type="text"], input[type="url"], select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      background: var(--surface);
-      color: var(--text);
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-    textarea { resize: vertical; min-height: 75px; }
-
-    .dropzone {
-      border: 2px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-      background: var(--surface-alt);
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-    .dropzone:hover { border-color: var(--primary); color: var(--primary); }
-    .preview-img {
-      max-width: 100%;
-      max-height: 150px;
-      border-radius: 8px;
-      margin-top: 10px;
-      display: none;
-      object-fit: cover;
-    }
-
-    details {
-      margin-top: 14px;
-      background: var(--surface-alt);
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    summary {
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
-    }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip {
-      padding: 5px 11px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      font-size: 0.8rem;
-      cursor: pointer;
-      user-select: none;
-    }
-    .chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: none;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 16px; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      font-size: 0.82rem;
-    }
-    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
-
-    .hidden { display: none !important; }
-
-    .hooks-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .hook-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      cursor: pointer;
-      background: var(--surface-alt);
-    }
-    .hook-card.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .hook-type { font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
-    .hook-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 10px;
-      text-align: right;
-      vertical-align: top;
-    }
-    th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
-
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tab-btn {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-    .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
-
-    .alert-warn {
-      background: var(--warning-soft);
-      color: var(--warning);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    .seo-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .seo-tag {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-    }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ستوديو الريلز التسويقي - الإصدار الاحترافي</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#f59e0b" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-elevated: #273549;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #f59e0b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--bg); color: var(--text);
+            min-height: 100vh;
+        }
+        .app-header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            text-align: center;
+        }
+        .app-header h1 {
+            font-family: 'Readex Pro', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+        }
+        .main-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .section-box {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            font-family: 'Readex Pro', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+            position: relative;
+            overflow: hidden;
+            background: #141d2d;
+            margin-bottom: 0.75rem;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent);
+            background-color: #1e293b;
+        }
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .img-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 0.6rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #141d2d;
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: border-color 0.2s;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .status-badge {
+            font-size: 0.8rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            display: none;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .preview-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+        .poster-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: #111;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #141d2d;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .btn-export {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--accent);
+            color: #000;
+            font-family: 'Readex Pro', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: opacity 0.2s;
+        }
+        .btn-export:hover { opacity: 0.9; }
+        .btn-export:disabled { opacity: 0.5; cursor: not-allowed; }
+        .poster-type-select { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .type-btn {
+            flex: 1; padding: 0.5rem; border-radius: 8px;
+            border: 1px solid var(--border); background: #141d2d;
+            color: var(--text); font-size: 0.8rem; cursor: pointer; text-align: center;
+        }
+        .type-btn.active {
+            border-color: var(--accent);
+            background-color: var(--surface-elevated);
+            color: var(--accent); font-weight: 600;
+        }
+    </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>🎬 ستوديو الريلز التسويقي</h1>
-    <span class="badge">الإصدار 4.0</span>
-  </div>
-  <div style="display:flex; gap:8px;">
-    <button class="btn btn-outline" onclick="loadSample()">تجربة رسالة منتج</button>
-    <button class="btn btn-outline" onclick="copyFullScript()">نسخ السيناريو</button>
-  </div>
-</header>
+    <header class="app-header">
+        <h1>ستوديو الريلز التسويقي (إصدار الإنتاج)</h1>
+    </header>
 
-<main class="container">
-  <!-- لوحة الإدخال المبسطة + الفرز الذكي -->
-  <aside>
-    <div class="card">
-      <h2>1. الفرز الذكي وتوزيع البيانات</h2>
-
-      <label for="smartSort">الصق رسالة المنتج كاملة هنا (تُفرز تلقائياً)</label>
-      <textarea
-        id="smartSort"
-        placeholder="الصق النص هنا (النبذة، سعر القسيمة، رابط المنتج، رابط الصورة)..."
-        oninput="autoSortProductData()"
-      ></textarea>
-
-      <label for="productBrief">نبذة عن المنتج</label>
-      <textarea id="productBrief" rows="3" placeholder="تُستخرج النبذة تلقائياً هنا..."></textarea>
-
-      <label for="couponPrice">سعر القسيمة / العرض</label>
-      <input type="text" id="couponPrice" placeholder="مثال: 49 ر.س" />
-
-      <label for="productLink">رابط المنتج</label>
-      <input type="url" id="productLink" placeholder="https://..." />
-
-      <label for="imageDownloadLink">رابط تنزيل صورة المنتج</label>
-      <input
-        type="url"
-        id="imageDownloadLink"
-        placeholder="https://.../image.jpg"
-        oninput="previewImageFromUrl(this.value)"
-      />
-
-      <div class="dropzone" onclick="document.getElementById('imageInput').click()">
-        أو اسحب / اختر صورة من جهازك
-        <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImage(event)" />
-      </div>
-      <img id="imagePreview" class="preview-img" alt="معاينة صورة المنتج" />
-    </div>
-
-    <div class="card">
-      <h2>2. هدف الريلز</h2>
-
-      <label for="goalSelect">اختر الهدف (يضبط القالب والمدة تلقائياً)</label>
-      <select id="goalSelect">
-        <option value="PAS">إعلان مبيعات سريع (PAS • 15–30 ثانية)</option>
-        <option value="HRR">انتشار ومشاهدات عضوية (Hook-Retain-Reward • 15–45 ثانية)</option>
-        <option value="HSO">بناء ثقة وشرح منتج (HSO • 60–120 ثانية)</option>
-        <option value="MicroTip">نصيحة سريعة (Micro-Tip • 7 ثوانٍ)</option>
-      </select>
-
-      <details>
-        <summary>إعدادات متقدمة (اختياري)</summary>
-        <label for="audience">الجمهور المستهدف</label>
-        <input type="text" id="audience" placeholder="يُستنتج تلقائياً من وصف المنتج" />
-
-        <label for="proof">دليل أو إثبات حقيقي (رقم أو تقييم)</label>
-        <input type="text" id="proof" placeholder="اتركه فارغاً للتنبيه بالمراجعة" />
-
-        <label>نمط الريلز</label>
-        <div class="chips" id="patternChips">
-          <span class="chip active" onclick="selectChip(this, 'حل سريع لمشكلة')">حل سريع</span>
-          <span class="chip" onclick="selectChip(this, 'قبل / بعد')">قبل / بعد</span>
-          <span class="chip" onclick="selectChip(this, '3 أخطاء شائعة')">3 أخطاء</span>
-          <span class="chip" onclick="selectChip(this, 'كشف مفهوم خاطئ')">كشف مفهوم</span>
-        </div>
-      </details>
-
-      <button class="btn btn-primary" onclick="generateFullStudio()">توليد السيناريو الإنتاجي فوراً</button>
-    </div>
-  </aside>
-
-  <!-- منطقة المخرجات -->
-  <section>
-    <div id="emptyState" class="card" style="text-align:center; padding:48px 20px;">
-      <h2 style="justify-content:center;">جاهز لصناعة سيناريو الريلز</h2>
-      <p class="muted">الصق رسالة المنتج في خانة <strong>«الفرز الذكي»</strong> على اليمين ليتم توزيعها تلقائياً، أو اضغط <strong>«تجربة رسالة منتج»</strong> بالأعلى.</p>
-    </div>
-
-    <div id="studioOutput" class="hidden">
-      <div id="proofAlert" class="alert-warn hidden">
-        ⚠ تنبيه: لم يتم إدخال دليل رقمي أو شهادة عملاء؛ يرجى مراجعة المشهد الأخير وإضافة إثبات حقيقي قبل النشر.
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>مختبر الخطافات (أول 0–2 ثانية)</span>
-          <span class="muted">اضغط على أي خطاف لاعتماده في المشهد الأول</span>
-        </h2>
-        <div class="hooks-grid" id="hooksGrid"></div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>جدول التصوير والمونتاج (Scene-by-Scene)</span>
-          <span class="badge" id="activeVersionBadge">النسخة الرئيسية</span>
-        </h2>
-
-        <div class="tabs">
-          <button class="tab-btn active" onclick="switchVersion('main', this)">السيناريو الرئيسي</button>
-          <button class="tab-btn" onclick="switchVersion('ad15', this)">إعلان مدفوع (15 ث)</button>
-          <button class="tab-btn" onclick="switchVersion('productPage', this)">فيديو صفحة المنتج</button>
-          <button class="tab-btn" onclick="switchVersion('micro', this)">مقطع سريع (7 ث)</button>
+    <div class="main-container">
+        <!-- 1. Auto Parser Box -->
+        <div class="section-box">
+            <div class="section-title">
+                <i data-lucide="wand-2"></i>
+                <span>الفرز الذكي (لصق النص أو مشاركة من تيمو)</span>
+            </div>
+            <div class="form-group">
+                <textarea id="rawAffiliateText" rows="4" placeholder="الصق نص التسويق هنا أو شارك المنتج من تيمو مباشرة..."></textarea>
+            </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>التوقيت</th>
-                <th>التعليق الصوتي</th>
-                <th>النص على الشاشة</th>
-                <th>اللقطة البصرية</th>
-                <th>إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="scenesBody"></tbody>
-          </table>
-        </div>
-      </div>
+        <!-- 2. Media Source -->
+        <div class="section-box">
+            <div class="section-title">
+                <i data-lucide="upload"></i>
+                <span>مصدر وصورة المنتج</span>
+            </div>
 
-      <div class="card">
-        <h2>حزمة النشر والبحث (CTA &amp; SEO)</h2>
-        <p><strong>الدعوة الواحدة للعمل (CTA):</strong> <span id="ctaText"></span></p>
-        <p><strong>الوصف المقترح (Caption):</strong> <span id="captionText" class="muted"></span></p>
-        <div>
-          <strong>كلمات مفتاحية للبحث (SEO):</strong>
-          <div class="seo-tags" id="seoTags"></div>
+            <div class="status-badge" id="imageStatus">
+                <i data-lucide="info" style="width:14px;height:14px;"></i>
+                <span id="imageStatusText"></span>
+            </div>
+            
+            <div class="drop-zone" id="dropZone">
+                <i data-lucide="image" style="width: 40px; height: 40px; color: var(--muted); margin-bottom: 0.4rem;"></i>
+                <p style="margin: 0; font-weight: 600; font-size: 0.9rem;">اضغط لاختيار صورة أو اسحبها هنا</p>
+                <input type="file" id="imageInput" accept="image/*" />
+            </div>
+
+            <div class="img-actions">
+                <button type="button" class="btn-secondary" id="pasteImgBtn">
+                    <i data-lucide="clipboard-paste" style="width:16px;height:16px;"></i>
+                    <span>لصق صورة من الحافظة</span>
+                </button>
+                <button type="button" class="btn-secondary" id="fetchOgBtn">
+                    <i data-lucide="globe" style="width:16px;height:16px;"></i>
+                    <span>جلب من الرابط</span>
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label for="imageUrlInput">أو لصق رابط الصورة مباشرة</label>
+                <input type="url" id="imageUrlInput" placeholder="https://..." />
+            </div>
+
+            <div style="margin-top: 1rem;">
+                <label style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">نمط البوستر الترويجي</label>
+                <div class="poster-type-select">
+                    <button class="type-btn active" data-type="sunset">ألوان الغروب</button>
+                    <button class="type-btn" data-type="blue">الأزرق العصري</button>
+                    <button class="type-btn" data-type="purple">البنفسجي الملكي</button>
+                    <button class="type-btn" data-type="green">الأخضر الطبيعي</button>
+                </div>
+            </div>
+
+            <div class="preview-container">
+                <canvas id="posterCanvas" class="poster-canvas" width="1080" height="1920"></canvas>
+            </div>
         </div>
-      </div>
+
+        <!-- 3. Product Metadata -->
+        <div class="section-box">
+            <div class="section-title">
+                <i data-lucide="tag"></i>
+                <span>بيانات المنتج</span>
+            </div>
+            <div class="form-group">
+                <label for="productName">اسم المنتج</label>
+                <input type="text" id="productName" />
+            </div>
+            <div class="form-group">
+                <label for="productAbout">نبذة عن المنتج</label>
+                <textarea id="productAbout" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="priceText">السعر</label>
+                <input type="text" id="priceText" />
+            </div>
+            <div class="form-group">
+                <label for="productLink">رابط المنتج</label>
+                <input type="url" id="productLink" placeholder="https://..." />
+            </div>
+        </div>
+
+        <!-- 4. Export -->
+        <div class="section-box" style="text-align: center;">
+            <button class="btn-export" id="exportBtn">
+                <i data-lucide="video"></i>
+                <span>تصنيع وتحميل الفيديو</span>
+            </button>
+        </div>
     </div>
-  </section>
-</main>
 
-<script>
-  let selectedPattern = 'حل سريع لمشكلة';
-  let productImageName = 'صورة المنتج';
-  let currentData = null;
-  let currentVersion = 'main';
+    <script>
+        lucide.createIcons();
 
-  // 1. الفرز الذكي وتوزيع البيانات تلقائياً
-  function autoSortProductData() {
-    const rawText = document.getElementById('smartSort').value;
-    if (!rawText.trim()) return;
+        let uploadedImage = null;
+        let selectedPosterTheme = 'sunset';
+        const canvas = document.getElementById('posterCanvas');
+        const ctx = canvas.getContext('2d');
 
-    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    let imageUrl = '';
-    let productUrl = '';
-    let couponPrice = '';
-    const briefLines = [];
+        const imageInput = document.getElementById('imageInput');
+        const imageUrlInput = document.getElementById('imageUrlInput');
+        const dropZone = document.getElementById('dropZone');
+        const exportBtn = document.getElementById('exportBtn');
+        const rawText = document.getElementById('rawAffiliateText');
+        const productNameInput = document.getElementById('productName');
+        const productAboutInput = document.getElementById('productAbout');
+        const priceTextInput = document.getElementById('priceText');
+        const productLinkInput = document.getElementById('productLink');
+        const pasteImgBtn = document.getElementById('pasteImgBtn');
+        const fetchOgBtn = document.getElementById('fetchOgBtn');
+        const imageStatus = document.getElementById('imageStatus');
+        const imageStatusText = document.getElementById('imageStatusText');
 
-    const urlRegex = /https?:\/\/[^\s]+/gi;
-    const imageUrlRegex = /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i;
-    const priceLineRegex = /(سعر|القسيمة|كوبون|بعد الخصم|السعر|price|coupon|discount|\$|ر\.س|ريال|د\.إ|SAR|USD)/i;
-    const priceValueRegex = /(\d+[.,]?\d*\s?(ر\.س|ريال|د\.إ|جنيه|دولار|SAR|AED|USD|\$|€))/i;
+        const themes = {
+            sunset: { bgTop: '#1e1b4b', bgBottom: '#4c1d95', accent: '#f59e0b', text: '#ffffff' },
+            blue: { bgTop: '#0f172a', bgBottom: '#1e3a8a', accent: '#38bdf8', text: '#ffffff' },
+            purple: { bgTop: '#3b0764', bgBottom: '#581c87', accent: '#a855f7', text: '#ffffff' },
+            green: { bgTop: '#064e3b', bgBottom: '#065f46', accent: '#10b981', text: '#ffffff' }
+        };
 
-    lines.forEach(line => {
-      const urlsInLine = line.match(urlRegex) || [];
+        function showStatus(msg) {
+            imageStatusText.textContent = msg;
+            imageStatus.style.display = 'flex';
+        }
 
-      if (urlsInLine.length > 0) {
-        urlsInLine.forEach(url => {
-          const isExplicitImage =
-            imageUrlRegex.test(url) ||
-            /(صورة|تنزيل الصورة|image|img|photo|download)/i.test(line);
+        // تحميل صورة عبر رابط مع تجاوز حماية الكانفاس (CORS) عند الحاجة
+        function loadImageFromUrl(url) {
+            if (!url) return;
+            showStatus('جاري تحميل الصورة...');
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                uploadedImage = img;
+                drawPoster();
+                showStatus('تم تحميل الصورة بنجاح ✅');
+            };
+            img.onerror = () => {
+                // محاولة ثانية عبر بروكسي CORS إذا منع الموقع التحميل المباشر
+                const proxyImg = new Image();
+                proxyImg.crossOrigin = "anonymous";
+                proxyImg.onload = () => {
+                    uploadedImage = proxyImg;
+                    drawPoster();
+                    showStatus('تم تحميل الصورة بنجاح ✅');
+                };
+                proxyImg.onerror = () => {
+                    showStatus('تعذّر تحميل الرابط؛ استخدم "لصق صورة" أو ارفعها يدوياً.');
+                };
+                proxyImg.src = 'https://corsproxy.io/?' + encodeURIComponent(url);
+            };
+            img.src = url;
+        }
 
-          if (isExplicitImage && !imageUrl) {
-            imageUrl = url;
-          } else if (!productUrl) {
-            productUrl = url;
-          }
+        // محاولة جلب صورة المنتج تلقائياً من رابط تيمو أو أي متجر (Open Graph)
+        async function fetchProductImageFromLink(productUrl) {
+            if (!productUrl) {
+                showStatus('لا يوجد رابط منتج لجلب الصورة منه.');
+                return;
+            }
+            showStatus('جاري البحث عن صورة المنتج من الرابط...');
+            try {
+                const res = await fetch('https://corsproxy.io/?' + encodeURIComponent(productUrl));
+                const html = await res.text();
+                const ogMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i)
+                             || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
+                if (ogMatch && ogMatch[1]) {
+                    const imgUrl = ogMatch[1];
+                    imageUrlInput.value = imgUrl;
+                    loadImageFromUrl(imgUrl);
+                } else {
+                    showStatus('تيمو يحمي الصورة من الجلب التلقائي؛ انسخ الصورة واضغط "لصق صورة".');
+                }
+            } catch (err) {
+                showStatus('تعذّر الوصول للرابط؛ انسخ الصورة واضغط "لصق صورة من الحافظة".');
+            }
+        }
+
+        // زر لصق الصورة من الحافظة
+        pasteImgBtn.addEventListener('click', async () => {
+            try {
+                const clipboardItems = await navigator.clipboard.read();
+                for (const item of clipboardItems) {
+                    const imageType = item.types.find(type => type.startsWith('image/'));
+                    if (imageType) {
+                        const blob = await item.getType(imageType);
+                        handleFile(blob);
+                        showStatus('تم لصق الصورة من الحافظة بنجاح ✅');
+                        return;
+                    }
+                }
+                showStatus('لا توجد صورة في الحافظة. انسخ صورة المنتج أولاً.');
+            } catch (e) {
+                showStatus('اضغط مطولاً أو Ctrl+V للصق الصورة، أو ارفعها من الجهاز.');
+            }
         });
 
-        const textWithoutUrl = line
-          .replace(urlRegex, '')
-          .replace(/(رابط المنتج|رابط الصورة|تنزيل الصورة|صورة المنتج|Link|Image)\s*[:：\-]?/gi, '')
-          .trim();
-        if (textWithoutUrl.length > 8) briefLines.push(textWithoutUrl);
-        return;
-      }
+        // دعم Ctrl+V مباشرة في أي مكان في الصفحة
+        window.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    handleFile(file);
+                    showStatus('تم لصق الصورة بنجاح ✅');
+                    break;
+                }
+            }
+        });
 
-      if (!couponPrice && (priceLineRegex.test(line) || priceValueRegex.test(line))) {
-        const matchedPrice = line.match(priceValueRegex);
-        couponPrice = matchedPrice
-          ? matchedPrice.trim()
-          : line.replace(/(سعر القسيمة|السعر|بعد الخصم)\s*[:：\-]?/gi, '').trim();
-        return;
-      }
+        fetchOgBtn.addEventListener('click', () => {
+            fetchProductImageFromLink(productLinkInput.value.trim());
+        });
 
-      const cleanLine = line.replace(/(نبذة عن المنتج|وصف المنتج|المنتج)\s*[:：\-]?/gi, '').trim();
-      if (cleanLine) briefLines.push(cleanLine);
-    });
+        // الفرز الذكي للنص
+        rawText.addEventListener('input', () => {
+            const text = rawText.value;
+            
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            const matches = text.match(urlRegex);
+            if (matches && matches.length > 0) {
+                productLinkInput.value = matches[0];
+            }
 
-    if (imageUrl) {
-      document.getElementById('imageDownloadLink').value = imageUrl;
-      previewImageFromUrl(imageUrl);
-    }
-    if (productUrl) document.getElementById('productLink').value = productUrl;
-    if (couponPrice) document.getElementById('couponPrice').value = couponPrice;
-    if (briefLines.length > 0) document.getElementById('productBrief').value = briefLines.join('\n');
-  }
+            const priceRegex = /([0-9]+(?:\.[0-9]+)?)\s*(?:ر\.س|SAR|ريال)/i;
+            const priceMatch = text.match(priceRegex);
+            if (priceMatch && priceMatch.length > 1) {
+                priceTextInput.value = priceMatch[1] + ' ر.س';
+            }
 
-  function previewImageFromUrl(url) {
-    const img = document.getElementById('imagePreview');
-    if (url && url.startsWith('http')) {
-      img.src = url;
-      img.style.display = 'block';
-    } else if (!img.src.startsWith('data:')) {
-      img.style.display = 'none';
-    }
-  }
+            let cleaned = text.replace(urlRegex, '').replace(/رابط المنتج:?/i, '').trim();
+            productAboutInput.value = cleaned;
 
-  function handleImage(e) {
-    const file = e.target.files;
-    if (!file) return;
-    productImageName = file.name;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = document.getElementById('imagePreview');
-      img.src = reader.result;
-      img.style.display = 'block';
-    };
-    reader.readAsDataURL(file);
-  }
+            const cleanLines = cleaned.split('\n').map(l => l.trim()).filter(l => l.length > 3);
+            if (cleanLines.length > 0 && !productNameInput.value) {
+                productNameInput.value = cleanLines[0].substring(0, 60);
+            }
+            drawPoster();
+        });
 
-  function selectChip(el, pattern) {
-    document.querySelectorAll('#patternChips .chip').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-    selectedPattern = pattern;
-  }
+        [productNameInput, productAboutInput, priceTextInput].forEach(el => {
+            el.addEventListener('input', drawPoster);
+        });
 
-  function loadSample() {
-    document.getElementById('smartSort').value =
-      'ماكينة إسبرسو محمولة تعمل ببطارية USB-C، تحضر كوب قهوة برغوة حقيقية خلال دقائق للمكتب والسفر.\n' +
-      'سعر القسيمة: 149 ر.س\n' +
-      'رابط المنتج: https://example.com/espresso-maker\n' +
-      'رابط الصورة: https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600';
-    autoSortProductData();
-    generateFullStudio();
-  }
+        imageUrlInput.addEventListener('input', (e) => {
+            const url = e.target.value.trim();
+            if (url) loadImageFromUrl(url);
+        });
 
-  function generateFullStudio() {
-    const brief = document.getElementById('productBrief').value.trim() || document.getElementById('smartSort').value.trim();
-    if (!brief) {
-      alert('يرجى إدخال وصف المنتج أو لصق الرسالة في خانة الفرز الذكي أولاً.');
-      return;
-    }
+        document.querySelectorAll('.type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedPosterTheme = btn.dataset.type;
+                drawPoster();
+            });
+        });
 
-    const shortName = brief.split(/\s+/).slice(0, 5).join(' ');
-    const price = document.getElementById('couponPrice').value.trim();
-    const proof = document.getElementById('proof').value.trim();
-    const visualRef = document.getElementById('imageDownloadLink').value.trim() ? 'صورة المنتج المرفقة' : productImageName;
+        imageInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault(); dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
 
-    const hooks = [
-      {
-        type: 'خطاف المشكلة',
-        voice: `تعبت من المعاناة اليومية قبل استخدام ${shortName}؟`,
-        screen: 'وداعاً للمشكلة التقليدية ❌',
-        shot: `لقطة قريبة للمشكلة ثم انتقال سريع إلى ${visualRef}`
-      },
-      {
-        type: 'خطاف النتيجة المباشرة',
-        voice: `شاهد النتيجة الفورية مع ${shortName} خلال دقائق!`,
-        screen: 'النتيجة أمامك فوراً ✨',
-        shot: `لقطة Close-up للنتيجة النهائية مع ${visualRef}`
-      },
-      {
-        type: 'خطاف العرض والسعر',
-        voice: price ? `أفضل حل عملي الآن بسعر ${price} فقط!` : `هذا الحل البسيط يغنيك عن الأدوات المعقدة.`,
-        screen: price ? `بسعر ${price} فقط 🔥` : 'حل عملي بيدك!',
-        shot: `إبراز ${visualRef} مع حركة سريعة لليد`
-      }
-    ];
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImage = new Image();
+                uploadedImage.onload = () => {
+                    drawPoster();
+                    showStatus('تم رفع الصورة بنجاح ✅');
+                };
+                uploadedImage.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
 
-    const offerLine = price ? `متوفر الآن بسعر القسيمة ${price} — ` : '';
-    const proofLine = proof ? proof : '[أضف هنا دليلاً أو تجربة عملاء موثقة]';
+        function drawPoster() {
+            const theme = themes[selectedPosterTheme];
 
-    const mainScenes = [
-      { time: '0–2 ث', voice: hooks.voice, screen: hooks.screen, visual: hooks.shot },
-      { time: '2–5 ث', voice: 'الطريقة التقليدية تضيع وقتك وما تعطيك النتيجة المطلوبة.', screen: 'وقت ضايع + نتيجة عادية', visual: 'لقطات سريعة متتابعة للمشكلة في الاستخدام اليومي' },
-      { time: '5–9 ث', voice: `هنا يجي دور ${shortName} بتصميم عملي يناسب يومك.`, screen: 'الحل العملي بيدك', visual: `إبراز تفاصيل ${visualRef} من زاوية جانبية` },
-      { time: '9–14 ث', voice: 'خطوات بسيطة وسريعة تعطيك أفضل أداء وين ما كنت.', screen: 'سهل وسريع الاستخدام', visual: '3 لقطات متصلة (1.5 ث لكل لقطة) توضح التشغيل الفعلي' },
-      { time: '14–18 ث', voice: `والنتيجة مضمونة: ${proofLine}`, screen: 'النتيجة النهائية ✅', visual: 'لقطة بطيئة مقربة للنتيجة النهائية للمنتج' },
-      { time: '18–22 ث', voice: `${offerLine}اطلبه الآن من الرابط في البايو.`, screen: price ? `اطلبه الآن (${price}) 🔗` : 'اطلبه الآن 🔗', visual: `لقطة ختامية واضحة لـ ${visualRef}` }
-    ];
+            let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, theme.bgTop);
+            gradient.addColorStop(1, theme.bgBottom);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    currentData = {
-      hooks,
-      selectedHookIdx: 0,
-      versions: {
-        main: mainScenes,
-        ad15: [mainScenes, mainScenes[1], mainScenes[2], mainScenes[3]],
-        productPage: [mainScenes, mainScenes[1], mainScenes[4], mainScenes[3]],
-        micro: [
-          { time: '0–2 ث', voice: hooks.voice, screen: hooks.screen, visual: hooks.shot },
-          { time: '2–7 ث', voice: `${shortName} — ${offerLine}الرابط بالبايو.`, screen: 'اطلبه الآن 🔗', visual: `لقطة تشغيل سريع + ${visualRef}` }
-        ]
-      },
-      cta: `اطلب المنتج الآن عبر الرابط في البايو${price ? ` واستفد من سعر القسيمة (${price})` : ''}.`,
-      caption: `${shortName} ✨ الحل العملي ليومك بأسلوب (${selectedPattern}). ${price ? `متوفر بسعر ${price}.` : ''}`,
-      seo: [shortName, selectedPattern, 'ريلز تسويقي', 'عروض اليوم', 'منتجات عملية']
-    };
+            let imgX = 100, imgY = 250, imgWidth = 880, imgHeight = 900;
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(imgX, imgY, imgWidth, imgHeight, 40);
+            ctx.clip();
+            ctx.fillStyle = '#111';
+            ctx.fillRect(imgX, imgY, imgWidth, imgHeight);
 
-    document.getElementById('emptyState').classList.add('hidden');
-    document.getElementById('studioOutput').classList.remove('hidden');
-    document.getElementById('proofAlert').classList.toggle('hidden', Boolean(proof));
+            if (uploadedImage) {
+                let scale = Math.max(imgWidth / uploadedImage.width, imgHeight / uploadedImage.height);
+                let w = uploadedImage.width * scale, h = uploadedImage.height * scale;
+                let x = imgX + (imgWidth - w) / 2, y = imgY + (imgHeight - h) / 2;
+                ctx.drawImage(uploadedImage, x, y, w, h);
+            } else {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(imgX, imgY, imgWidth, imgHeight);
+                ctx.fillStyle = theme.accent;
+                ctx.font = 'bold 36px "Readex Pro"';
+                ctx.textAlign = 'center';
+                ctx.fillText('صورة المنتج', imgX + imgWidth / 2, imgY + imgHeight / 2);
+            }
+            ctx.restore();
 
-    renderHooks();
-    renderScenes();
-    renderPublishing();
-  }
+            ctx.textAlign = 'center';
+            ctx.fillStyle = theme.text;
+            ctx.font = 'bold 50px "Readex Pro"';
+            ctx.fillText(productNameInput.value || 'منتج مميز', canvas.width / 2, 1300);
 
-  function renderHooks() {
-    document.getElementById('hooksGrid').innerHTML = currentData.hooks.map((h, idx) => `
-      <div class="hook-card ${idx === currentData.selectedHookIdx ? 'selected' : ''}" onclick="chooseHook(${idx})">
-        <div class="hook-type">${h.type}</div>
-        <div><strong>«${h.voice}»</strong></div>
-        <div class="hook-meta">النص: ${h.screen}</div>
-        <div class="hook-meta">اللقطة: ${h.shot}</div>
-      </div>
-    `).join('');
-  }
+            ctx.fillStyle = theme.accent;
+            ctx.font = '800 70px "Readex Pro"';
+            ctx.fillText(priceTextInput.value || '', canvas.width / 2, 1430);
+        }
 
-  function chooseHook(idx) {
-    currentData.selectedHookIdx = idx;
-    const h = currentData.hooks[idx];
-    ['main', 'ad15', 'productPage', 'micro'].forEach(ver => {
-      currentData.versions[ver].voice = h.voice;
-      currentData.versions[ver].screen = h.screen;
-      currentData.versions[ver].visual = h.shot;
-    });
-    renderHooks();
-    renderScenes();
-  }
+        function speakText(text) {
+            return new Promise((resolve) => {
+                if (!('speechSynthesis' in window)) return resolve();
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text.trim());
+                utterance.lang = 'ar-SA';
+                utterance.rate = 1.0;
+                utterance.onend = () => resolve();
+                utterance.onerror = () => resolve();
+                window.speechSynthesis.speak(utterance);
+            });
+        }
 
-  function switchVersion(ver, btn) {
-    currentVersion = ver;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const labels = {
-      main: 'النسخة الرئيسية',
-      ad15: 'إعلان مدفوع (15 ث)',
-      productPage: 'فيديو صفحة المنتج',
-      micro: 'مقطع سريع (7 ث)'
-    };
-    document.getElementById('activeVersionBadge').textContent = labels[ver];
-    renderScenes();
-  }
+        let isExporting = false;
+        exportBtn.addEventListener('click', async () => {
+            if (isExporting) return;
+            isExporting = true;
+            exportBtn.disabled = true;
+            exportBtn.innerHTML = '<i data-lucide="loader" class="animate-spin"></i><span>جاري تصنيع الفيديو...</span>';
+            lucide.createIcons();
 
-  function renderScenes() {
-    const scenes = currentData.versions[currentVersion];
-    document.getElementById('scenesBody').innerHTML = scenes.map((s, idx) => `
-      <tr>
-        <td style="white-space:nowrap;"><strong>${s.time}</strong></td>
-        <td contenteditable="true">${s.voice}</td>
-        <td contenteditable="true">${s.screen}</td>
-        <td contenteditable="true">${s.visual}</td>
-        <td><button class="btn btn-outline" onclick="regenScene(${idx})">تحديث</button></td>
-      </tr>
-    `).join('');
-  }
+            let chunks = [];
+            const stream = canvas.captureStream(30);
+            
+            let mimeType = 'video/webm;codecs=vp9';
+            if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+            if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = '';
 
-  function regenScene(idx) {
-    const altVisuals = [
-      'لقطة قريبة بزاوية 45 درجة مع إضاءة طبيعية وإبراز تفاصيل المنتج.',
-      'انتقال سريع (Jump Cut) يظهر استخدام المنتج بيد واحدة.',
-      'لقطة علوية (Top-down) للمنتج بجانب عناصر الاستخدام اليومي.'
-    ];
-    currentData.versions[currentVersion][idx].visual =
-      altVisuals[Math.floor(Math.random() * altVisuals.length)];
-    renderScenes();
-  }
+            const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
 
-  function renderPublishing() {
-    document.getElementById('ctaText').textContent = currentData.cta;
-    document.getElementById('captionText').textContent = currentData.caption;
-    document.getElementById('seoTags').innerHTML = currentData.seo
-      .map(k => `<span class="seo-tag">#${k.replace(/\s+/g, '_')}</span>`)
-      .join('');
-  }
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) chunks.push(event.data);
+            };
 
-  function copyFullScript() {
-    if (!currentData) {
-      alert('ولّد السيناريو أولاً قبل النسخ.');
-      return;
-    }
-    const scenes = currentData.versions[currentVersion];
-    const text = scenes.map((s, i) =>
-      `مشهد ${i + 1} (${s.time})\n- التعليق: ${s.voice}\n- على الشاشة: ${s.screen}\n- اللقطة: ${s.visual}`
-    ).join('\n\n') + `\n\nCTA: ${currentData.cta}`;
-    navigator.clipboard.writeText(text).then(() => alert('تم نسخ السيناريو بنجاح!'));
-  }
-</script>
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                let name = productNameInput.value || 'reel_video';
+                link.download = name.replace(/\s+/g, '_') + '_promo.webm';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
 
+                isExporting = false;
+                exportBtn.disabled = false;
+                exportBtn.innerHTML = '<i data-lucide="video"></i><span>تصنيع وتحميل الفيديو</span>';
+                lucide.createIcons();
+            };
+
+            try {
+                mediaRecorder.start();
+                let name = productNameInput.value || 'منتج مميز';
+                let about = productAboutInput.value.trim();
+                let price = priceTextInput.value;
+
+                let speechText = `${name}. ${about}. بسعر ${price}.`;
+                await speakText(speechText);
+                await new Promise(r => setTimeout(r, 1000));
+                mediaRecorder.stop();
+            } catch (err) {
+                console.error('Recording failed:', err);
+                isExporting = false;
+                exportBtn.disabled = false;
+                exportBtn.innerHTML = '<i data-lucide="video"></i><span>تصنيع وتحميل الفيديو</span>';
+                lucide.createIcons();
+            }
+        });
+
+        // استقبال البيانات القادمة من زر المشاركة (Web Share Target) من تيمو
+        function handleIncomingShare() {
+            const params = new URLSearchParams(window.location.search);
+            const sharedTitle = params.get('title') || '';
+            const sharedText = params.get('text') || '';
+            const sharedUrl = params.get('url') || '';
+
+            if (sharedTitle || sharedText || sharedUrl) {
+                const combined = [sharedTitle, sharedText, sharedUrl].filter(Boolean).join('\n');
+                rawText.value = combined;
+                rawText.dispatchEvent(new Event('input'));
+
+                if (productLinkInput.value) {
+                    fetchProductImageFromLink(productLinkInput.value);
+                }
+
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+
+        handleIncomingShare();
+        drawPoster();
+    </script>
 </body>
 </html>
