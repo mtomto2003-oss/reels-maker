@@ -1,457 +1,393 @@
-مكتوب في ملخص التحديث فوق! تقدر تنسخ الكود المحدث من هنا وتلصقه مباشرة في صفحة GitHub.
-بجهزلك الكود بالكامل الحين عشان تاخده وتنشره.
-<!DOCTYPE html>
+<!DOCTYPEhtml>
 <html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f172a" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="ستوديو الريلز" />
-    <title>ستوديو الريلز التسويقي - صناعة فيديو إعلاني 9:16</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-elevated: #273549;
-            --border: #334155;
-            --text: #f1f5f9;
-            --muted: #94a3b8;
-            --accent: #f59e0b;
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
-            margin: 0; padding: 0;
-            background-color: var(--bg); color: var(--text);
-            min-height: 100vh;
-        }
-        .app-header {
-            background-color: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 1rem;
-            text-align: center;
-        }
-        .app-header h1 {
-            font-family: 'Readex Pro', sans-serif;
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin: 0;
-            color: #fff;
-        }
-        .main-container {
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 1rem;
-        }
-        .section-box {
-            background-color: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.25rem;
-            margin-bottom: 1rem;
-        }
-        .section-title {
-            font-family: 'Readex Pro', sans-serif;
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text);
-            margin-bottom: 0.75rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .drop-zone {
-            border: 2px dashed var(--border);
-            border-radius: 10px;
-            padding: 2rem;
-            text-align: center;
-            cursor: pointer;
-            transition: border-color 0.2s, background-color 0.2s;
-            position: relative;
-            overflow: hidden;
-            background: #141d2d;
-        }
-        .drop-zone:hover, .drop-zone.dragover {
-            border-color: var(--accent);
-            background-color: #1e293b;
-        }
-        .drop-zone input[type="file"] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-        }
-        .preview-container {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 9 / 16;
-            background: #000;
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            margin-top: 1rem;
-        }
-        .preview-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-        .poster-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            background: #111;
-        }
-        /* Custom UI Controls */
-        .form-group {
-            margin-bottom: 1rem;
-        }
-        .form-group label {
-            display: block;
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin-bottom: 0.4rem;
-        }
-        .form-group input, .form-group textarea {
-            width: 100%;
-            padding: 0.75rem;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: #141d2d;
-            color: var(--text);
-            font-size: 0.95rem;
-        }
-        .form-group input:focus, .form-group textarea:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-        .btn-export {
-            width: 100%;
-            padding: 1rem;
-            border-radius: 10px;
-            border: none;
-            background-color: var(--accent);
-            color: #000;
-            font-family: 'Readex Pro', sans-serif;
-            font-weight: 700;
-            font-size: 1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            transition: opacity 0.2s;
-        }
-        .btn-export:hover {
-            opacity: 0.9;
-        }
-        .btn-export:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .poster-type-select {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-        .type-btn {
-            flex: 1;
-            padding: 0.5rem;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: #141d2d;
-            color: var(--text);
-            font-size: 0.8rem;
-            cursor: pointer;
-            text-align: center;
-        }
-        .type-btn.active {
-            border-color: var(--accent);
-            background-color: var(--surface-elevated);
-            color: var(--accent);
-            font-weight: 600;
-        }
-    </style>
+<head>    <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ستوديو الريلز التسويقي - فيرجن 3</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg: #0f172a;
+--surface: #1e293b;
+--surface-elevated: #273549;
+--border: #334155;
+--text: #f1f5f9;
+--muted: #94a3b8;
+--accent: #f59e0b;
+}
+* { box-sizing: border-box; }
+body {
+font-family: 'IBM Plex Sans Arabic', sans-serif;
+margin: 0; padding: 0;
+background-color: var(--bg); color: var(--text);
+min-height: 100vh;
+}
+.app-header {
+background-color: var(--surface);
+border-bottom: 1px solid var(--border);
+padding: 1rem;
+text-align: center;
+}
+.app-header h1 {
+font-family: 'Readex Pro', sans-serif;
+font-size: 1.25rem;
+font-weight: 700;
+margin: 0;
+color: #fff;
+}
+.main-container {
+max-width: 480px;
+margin: 0 auto;
+padding: 1rem;
+}
+.section-box {
+background-color: var(--surface);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 1.25rem;
+margin-bottom: 1rem;
+}
+.section-title {
+font-family: 'Readex Pro', sans-serif;
+font-size: 1rem;
+font-weight: 600;
+color: var(--text);
+margin-bottom: 0.75rem;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+.drop-zone {
+border: 2px dashed var(--border);
+border-radius: 10px;
+padding: 2rem;
+text-align: center;
+cursor: pointer;
+transition: border-color 0.2s, background-color 0.2s;
+position: relative;
+overflow: hidden;
+background: #141d2d;
+}
+.drop-zone:hover, .drop-zone.dragover {
+border-color: var(--accent);
+background-color: #1e293b;
+}
+.drop-zone input[type="file"] {
+position: absolute;
+inset: 0;
+opacity: 0;
+cursor: pointer;
+}
+.preview-container {
+position: relative;
+width: 100%;
+aspect-ratio: 9 / 16;
+background: #000;
+border-radius: 10px;
+overflow: hidden;
+border: 1px solid var(--border);
+margin-top: 1rem;
+}
+.poster-canvas {
+width: 100%;
+height: 100%;
+display: block;
+background: #111;
+}
+.form-group {
+margin-bottom: 1rem;
+}
+.form-group label {
+display: block;
+font-size: 0.85rem;
+color: var(--muted);
+margin-bottom: 0.4rem;
+}
+.form-group input, .form-group textarea {
+width: 100%;
+padding: 0.75rem;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: #141d2d;
+color: var(--text);
+font-size: 0.95rem;
+}
+.form-group input:focus, .form-group textarea:focus {
+outline: none;
+border-color: var(--accent);
+}
+.btn-export {
+width: 100%;
+padding: 1rem;
+border-radius: 10px;
+border: none;
+background-color: var(--accent);
+color: #000;
+font-family: 'Readex Pro', sans-serif;
+font-weight: 700;
+font-size: 1rem;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 0.5rem;
+transition: opacity 0.2s;
+}
+.btn-export:hover { opacity: 0.9; }
+.btn-export:disabled { opacity: 0.5; cursor: not-allowed; }
+.poster-type-select { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.type-btn {
+flex: 1; padding: 0.5rem; border-radius: 8px;
+border: 1px solid var(--border); background: #141d2d;
+color: var(--text); font-size: 0.8rem; cursor: pointer; text-align: center;
+}
+.type-btn.active {
+border-color: var(--accent);
+background-color: var(--surface-elevated);
+color: var(--accent); font-weight: 600;
+}
+.tag-btn {
+display: inline-block;
+background: #273549;
+color: var(--accent);
+padding: 0.25rem 0.6rem;
+border-radius: 6px;
+font-size: 0.8rem;
+margin-top: 0.5rem;
+cursor: pointer;
+}
+</style>
 </head>
 <body>
-
-    <header class="app-header">
-        <h1>ستوديو صناعة الريلز التسويقية</h1>
-    </header>
-
-    <div class="main-container">
-        <!-- 1. Media Source -->
-        <div class="section-box">
-            <div class="section-title">
-                <i data-lucide="upload"></i>
-                <span>مصدر المنتج</span>
-            </div>
-            <div class="drop-zone" id="dropZone">
-                <i data-lucide="image" style="width: 48px; height: 48px; color: var(--muted); margin-bottom: 0.5rem;"></i>
-                <p style="margin: 0; font-weight: 600;">اختر أو اسحب صورة المنتج هنا</p>
-                <input type="file" id="imageInput" accept="image/*" />
-            </div>
-
-            <!-- Poster Style Selector -->
-            <div style="margin-top: 1rem;">
-                <label style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">نمط البوستر الترويجي</label>
-                <div class="poster-type-select">
-                    <button class="type-btn active" data-type="sunset">ألوان الغروب</button>
-                    <button class="type-btn" data-type="blue">الأزرق العصري</button>
-                    <button class="type-btn" data-type="purple">البنفسجي الملكي</button>
-                    <button class="type-btn" data-type="green">الأخضر الطبيعي</button>
-                </div>
-            </div>
-
-            <!-- Live Preview -->
-            <div class="preview-container">
-                <canvas id="posterCanvas" class="poster-canvas" width="1080" height="1920"></canvas>
-            </div>
-        </div>
-
-        <!-- 2. Product Metadata -->
-        <div class="section-box">
-            <div class="section-title">
-                <i data-lucide="tag"></i>
-                <span>بيانات المنتج</span>
-            </div>
-            <div class="form-group">
-                <label for="productName">اسم المنتج</label>
-                <input type="text" id="productName" placeholder="اكتب اسم المنتج التسويقي..." value="ساعة ذكية فاخرة" />
-            </div>
-            <div class="form-group">
-                <label for="productAbout">نبذة عن المنتج (مختصرة)</label>
-                <textarea id="productAbout" rows="2" placeholder=""></textarea>
-            </div>
-            <div class="form-group">
-                <label for="couponCode">كود القسيمة (اختياري)</label>
-                <input type="text" id="couponCode" placeholder="مثال: SAVE25" value="SAVE25" />
-            </div>
-            <div class="form-group">
-                <label for="priceText">سعر הקסيمة (يظهر وحده)</label>
-                <input type="text" id="priceText" placeholder="مثال: 115.33 ر.س" value="115.33 ر.س" />
-            </div>
-        </div>
-
-        <!-- 3. Export / Trigger -->
-        <div class="section-box" style="text-align: center;">
-            <button class="btn-export" id="exportBtn">
-                <i data-lucide="download"></i>
-                <span>تصدير وتحميل الفيديو</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Hidden Recording Canvas for Video Construction -->
-    <canvas id="videoRecorderCanvas" width="1080" height="1920" style="display: none;"></canvas>
-
-    <script>
-        lucide.createIcons();
-
-        let uploadedImage = null;
-        let selectedPosterTheme = 'sunset';
-        const canvas = document.getElementById('posterCanvas');
-        const ctx = canvas.getContext('2d');
-        const recorderCanvas = document.getElementById('videoRecorderCanvas');
-        const recorderCtx = recorderCanvas.getContext('2d');
-
-        const imageInput = document.getElementById('imageInput');
-        const dropZone = document.getElementById('dropZone');
-        const exportBtn = document.getElementById('exportBtn');
-
-        // Theme Definitions
-        const themes = {
-            sunset: { bgTop: '#1e1b4b', bgBottom: '#4c1d95', accent: '#f59e0b', text: '#ffffff' },
-            blue: { bgTop: '#0f172a', bgBottom: '#1e3a8a', accent: '#38bdf8', text: '#ffffff' },
-            purple: { bgTop: '#3b0764', bgBottom: '#581c87', accent: '#a855f7', text: '#ffffff' },
-            green: { bgTop: '#064e3b', bgBottom: '#065f46', accent: '#10b981', text: '#ffffff' }
-        };
-
-        // Theme Buttons
-        document.querySelectorAll('.type-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                selectedPosterTheme = btn.dataset.type;
-                drawPoster();
-            });
-        });
-
-        // Dropzone & File Input
-        imageInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
-
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZone.classList.add('dragover');
-        });
-
-        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('dragover');
-            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-        });
-
-        function handleFile(file) {
-            if (!file || !file.type.startsWith('image/')) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                uploadedImage = new Image();
-                uploadedImage.onload = () => drawPoster();
-                uploadedImage.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        // Draw Poster Canvas
-        function drawPoster() {
-            const theme = themes[selectedPosterTheme];
-
-            // 1. Background Gradient
-            let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, theme.bgTop);
-            gradient.addColorStop(1, theme.bgBottom);
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // 2. Draw Uploaded Image (Framed)
-            let imgX = 100;
-            let imgY = 250;
-            let imgWidth = 880;
-            let imgHeight = 900;
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(imgX, imgY, imgWidth, imgHeight, 40);
-            ctx.clip();
-            ctx.fillStyle = '#111';
-            ctx.fillRect(imgX, imgY, imgWidth, imgHeight);
-
-            if (uploadedImage) {
-                // Aspect fit
-                let scale = Math.max(imgWidth / uploadedImage.width, imgHeight / uploadedImage.height);
-                let w = uploadedImage.width * scale;
-                let h = uploadedImage.height * scale;
-                let x = imgX + (imgWidth - w) / 2;
-                let y = imgY + (imgHeight - h) / 2;
-                ctx.drawImage(uploadedImage, x, y, w, h);
-            } else {
-                // Placeholder
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(imgX, imgY, imgWidth, imgHeight);
-                ctx.fillStyle = theme.accent;
-                ctx.font = 'bold 36px "Readex Pro"';
-                ctx.textAlign = 'center';
-                ctx.fillText('صورة المنتج', imgX + imgWidth / 2, imgY + imgHeight / 2);
-            }
-            ctx.restore();
-
-            // 3. Texts
-            ctx.textAlign = 'center';
-
-            // Product Name
-            ctx.fillStyle = theme.text;
-            ctx.font = 'bold 50px "Readex Pro"';
-            ctx.fillText(document.getElementById('productName').value || 'المنتج الفاخر', canvas.width / 2, 1300);
-
-            // Price Frame
-            let priceY = 1430;
-            ctx.fillStyle = theme.accent;
-            ctx.font = '800 70px "Readex Pro"';
-            ctx.fillText(document.getElementById('priceText').value || '', canvas.width / 2, priceY);
-
-            // Coupon
-            let couponCode = document.getElementById('couponCode').value;
-            if (couponCode) {
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 40px "IBM Plex Sans Arabic"';
-                ctx.fillText('كود الخصم: ' + couponCode, canvas.width / 2, 1530);
-            }
-
-            ctx.translate(0, 0);
-        }
-
-        // Voice Narration using Web Speech API
-        function speakText(text) {
-            return new Promise((resolve) => {
-                if (!('speechSynthesis' in window)) return resolve();
-                window.speechSynthesis.cancel();
-
-                let cleanText = text.trim();
-                if (!cleanText) return resolve();
-
-                const utterance = new SpeechSynthesisUtterance(cleanText);
-                utterance.lang = 'ar-SA';
-                utterance.rate = 1.0;
-                utterance.pitch = 1.0;
-                utterance.volume = 1.0;
-
-                utterance.onend = () => resolve();
-                utterance.onerror = () => resolve();
-
-                window.speechSynthesis.speak(utterance);
-            });
-        }
-
-        // Export/Download Logic
-        let isExporting = false;
-        exportBtn.addEventListener('click', async () => {
-            if (isExporting) return;
-            isExporting = true;
-            exportBtn.disabled = true;
-            exportBtn.innerHTML = '<i data-lucide="loader" class="animate-spin"></i><span>جاري التصنيع والتحميل...</span>';
-            lucide.createIcons();
-
-            try {
-                // Draw current poster
-                drawPoster();
-
-                // Build text to read
-                let name = document.getElementById('productName').value;
-                let about = document.getElementById('productAbout').value.trim();
-                let price = document.getElementById('priceText').value;
-
-                let speechText = `${name}. ${about}. بسعر ${price}.`;
-
-                // Run speech narration
-                await speakText(speechText);
-
-                // Convert canvas to image and trigger direct download
-                canvas.toBlob((blob) => {
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = (name ? name.replace(/\s+/g, '_') : 'reel_poster') + '_promo.png';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(url);
-                }, 'image/png');
-
-            } finally {
-                isExporting = false;
-                exportBtn.disabled = false;
-                exportBtn.innerHTML = '<i data-lucide="download"></i><span>تصدير وتحميل الفيديو</span>';
-                lucide.createIcons();
-            }
-        });
-
-        // Trigger initial poster render
-        drawPoster();
-        document.getElementById('productName').addEventListener('input', drawPoster);
-        document.getElementById('productAbout').addEventListener('input', drawPoster);
-        document.getElementById('couponCode').addEventListener('input', drawPoster);
-        document.getElementById('priceText').addEventListener('input', drawPoster);
-    </script>
+<header class="app-header">
+<h1>ستوديو الريلز التسويقي (فيرجن 3)</h1>
+</header>
+<div class="main-container">
+<!-- 1. Auto Parser Box -->
+<div class="section-box">
+<div class="section-title">
+<i data-lucide="wand-2"></i>
+<span>الفرز الذكي (لصق النص هنا)</span>
+</div>
+<div class="form-group">
+<textarea id="rawAffiliateText" rows="4" placeholder="الصق نص التسويق من التطبيق هنا... سيتم استخراج الرابط والسعر والنبذة تلقائياً"></textarea>
+</div>
+</div>
+<!-- 2. Media Source -->
+<div class="section-box">
+<div class="section-title">
+<i data-lucide="upload"></i>
+<span>مصدر المنتج</span>
+</div>
+<div class="drop-zone" id="dropZone">
+<i data-lucide="image" style="width: 48px; height: 48px; color: var(--muted); margin-bottom: 0.5rem;"></i>
+<p style="margin: 0; font-weight: 600;">اختر أو اسحب صورة المنتج هنا</p>
+<input type="file" id="imageInput" accept="image/*" />
+</div>
+<div style="margin-top: 1rem;">
+<label style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">نمط البوستر الترويجي</label>
+<div class="poster-type-select">
+<button class="type-btn active" data-type="sunset">ألوان الغروب</button>
+<button class="type-btn" data-type="blue">الأزرق العصري</button>
+<button class="type-btn" data-type="purple">البنفسجي الملكي</button>
+<button class="type-btn" data-type="green">الأخضر الطبيعي</button>
+</div>
+</div>
+<div class="preview-container">
+<canvas id="posterCanvas" class="poster-canvas" width="1080" height="1920"></canvas>
+</div>
+</div>
+<!-- 3. Product Metadata -->
+<div class="section-box">
+<div class="section-title">
+<i data-lucide="tag"></i>
+<span>بيانات المنتج</span>
+</div>
+<div class="form-group">
+<label for="productName">اسم المنتج</label>
+<input type="text" id="productName" placeholder="اكتب اسم المنتج التسويقي..." />
+</div>
+<div class="form-group">
+<label for="productAbout">نبذة عن المنتج</label>
+<textarea id="productAbout" rows="2" placeholder=""></textarea>
+</div>
+<div class="form-group">
+<label for="priceText">السعر</label>
+<input type="text" id="priceText" placeholder="مثال: 1.14 ر.س" />
+</div>
+<div class="form-group" style="display:none;">
+<label for="productLink">رابط المنتج</label>
+<input type="text" id="productLink" readonly />
+</div>
+</div>
+<!-- 4. Export -->
+<div class="section-box" style="text-align: center;">
+<button class="btn-export" id="exportBtn">
+<i data-lucide="download"></i>
+<span>تصدير وتحميل الفيديو</span>
+</button>
+</div>
+</div>
+<script>
+lucide.createIcons();
+let uploadedImage = null;
+let selectedPosterTheme = 'sunset';
+const canvas = document.getElementById('posterCanvas');
+const ctx = canvas.getContext('2d');
+const imageInput = document.getElementById('imageInput');
+const dropZone = document.getElementById('dropZone');
+const exportBtn = document.getElementById('exportBtn');
+const rawText = document.getElementById('rawAffiliateText');
+const themes = {
+sunset: { bgTop: '#1e1b4b', bgBottom: '#4c1d95', accent: '#f59e0b', text: '#ffffff' },
+blue: { bgTop: '#0f172a', bgBottom: '#1e3a8a', accent: '#38bdf8', text: '#ffffff' },
+purple: { bgTop: '#3b0764', bgBottom: '#581c87', accent: '#a855f7', text: '#ffffff' },
+green: { bgTop: '#064e3b', bgBottom: '#065f46', accent: '#10b981', text: '#ffffff' }
+};
+// Auto Parser Engine
+rawText.addEventListener('input', () => {
+const text = rawText.value;
+// Extract URL (Product Link)
+const urlRegex = /(https?:\/\/[^\s]+)/g;
+const matches = text.match(urlRegex);
+let extractedUrl = '';
+if (matches && matches.length > 0) {
+extractedUrl = matches[0];
+document.getElementById('productLink').value = extractedUrl;
+}
+// Extract Price
+const priceRegex = /([0-9]+(?:\.[0-9]+)?)\s*ر\.س/;
+const priceMatch = text.match(priceRegex);
+if (priceMatch && priceMatch.length > 1) {
+document.getElementById('priceText').value = priceMatch[1] + ' ر.س';
+}
+// Extract About (Remove URL and clean up)
+let cleaned = text.replace(urlRegex, '').trim();
+cleaned = cleaned.replace(/رابط المنتج:?/i, '').trim();
+// Optional: Limit length for snappy voiceover
+if (cleaned.length > 120) {
+cleaned = cleaned.substring(0, 117) + '...';
+}
+document.getElementById('productAbout').value = cleaned;
+drawPoster();
+});
+// Themes
+document.querySelectorAll('.type-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+selectedPosterTheme = btn.dataset.type;
+drawPoster();
+});
+});
+// Dropzone
+imageInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+e.preventDefault(); dropZone.classList.remove('dragover');
+if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+function handleFile(file) {
+if (!file || !file.type.startsWith('image/')) return;
+const reader = new FileReader();
+reader.onload = (e) => {
+uploadedImage = new Image();
+uploadedImage.onload = () => drawPoster();
+uploadedImage.src = e.target.result;
+};
+reader.readAsDataURL(file);
+}
+function drawPoster() {
+const theme = themes[selectedPosterTheme];
+// Background
+let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+gradient.addColorStop(0, theme.bgTop);
+gradient.addColorStop(1, theme.bgBottom);
+ctx.fillStyle = gradient;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+// Image Frame
+let imgX = 100, imgY = 250, imgWidth = 880, imgHeight = 900;
+ctx.save();
+ctx.beginPath();
+ctx.roundRect(imgX, imgY, imgWidth, imgHeight, 40);
+ctx.clip();
+ctx.fillStyle = '#111';
+ctx.fillRect(imgX, imgY, imgWidth, imgHeight);
+if (uploadedImage) {
+let scale = Math.max(imgWidth / uploadedImage.width, imgHeight / uploadedImage.height);
+let w = uploadedImage.width * scale, h = uploadedImage.height * scale;
+let x = imgX + (imgWidth - w) / 2, y = imgY + (imgHeight - h) / 2;
+ctx.drawImage(uploadedImage, x, y, w, h);
+} else {
+ctx.fillStyle = '#1e293b';
+ctx.fillRect(imgX, imgY, imgWidth, imgHeight);
+ctx.fillStyle = theme.accent;
+ctx.font = 'bold 36px "Readex Pro"';
+ctx.textAlign = 'center';
+ctx.fillText('صورة المنتج', imgX + imgWidth / 2, imgY + imgHeight / 2);
+}
+ctx.restore();
+// Texts
+ctx.textAlign = 'center';
+// Product Name
+ctx.fillStyle = theme.text;
+ctx.font = 'bold 50px "Readex Pro"';
+ctx.fillText(document.getElementById('productName').value || 'منتج مميز', canvas.width / 2, 1300);
+// Price Frame
+ctx.fillStyle = theme.accent;
+ctx.font = '800 70px "Readex Pro"';
+ctx.fillText(document.getElementById('priceText').value || '', canvas.width / 2, 1430);
+ctx.translate(0, 0);
+}
+// Voice Narration
+function speakText(text) {
+return new Promise((resolve) => {
+if (!('speechSynthesis' in window)) return resolve();
+window.speechSynthesis.cancel();
+const utterance = new SpeechSynthesisUtterance(text.trim());
+utterance.lang = 'ar-SA';
+utterance.rate = 1.0;
+utterance.onend = () => resolve();
+utterance.onerror = () => resolve();
+window.speechSynthesis.speak(utterance);
+});
+}
+// Export
+let isExporting = false;
+exportBtn.addEventListener('click', async () => {
+if (isExporting) return;
+isExporting = true;
+exportBtn.disabled = true;
+exportBtn.innerHTML = '<i data-lucide="loader" class="animate-spin"></i><span>جاري التصنيع والتحميل...</span>';
+lucide.createIcons();
+try {
+drawPoster();
+let name = document.getElementById('productName').value || 'منتج مميز';
+let about = document.getElementById('productAbout').value.trim();
+let price = document.getElementById('priceText').value;
+// Speech script: Name + About + Price
+let speechText = `${name}. ${about}. بسعر ${price}.`;
+await speakText(speechText);
+canvas.toBlob((blob) => {
+const url = URL.createObjectURL(blob);
+const link = document.createElement('a');
+link.href = url;
+link.download = (name ? name.replace(/\s+/g, '_') : 'reel_poster') + '_promo.png';
+document.body.appendChild(link);
+link.click();
+document.body.removeChild(link);
+URL.revokeObjectURL(url);
+}, 'image/png');
+} finally {
+isExporting = false;
+exportBtn.disabled = false;
+exportBtn.innerHTML = '<i data-lucide="download"></i><span>تصدير وتحميل الفيديو</span>';
+lucide.createIcons();
+}
+});
+drawPoster();
+</script>
 </body>
 </html>
-
